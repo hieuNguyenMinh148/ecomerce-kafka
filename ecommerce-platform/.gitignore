@@ -1,0 +1,26 @@
+# Secrets and local config
+.env
+*.pem
+*.key
+*.tfvars
+!*.tfvars.example
+
+# Build output
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Node
+node_modules/
+.next/
+
+.DS_Store
