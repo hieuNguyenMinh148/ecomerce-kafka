@@ -1,0 +1,78 @@
+server:
+  port: 8081
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: user-service
+  config:
+    import: classpath:observability-defaults.yml
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/user_db}
+    username: ${DB_USERNAME:user_svc}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration,classpath:db/outbox
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: user-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+app:
+  environment: ${APP_ENV:local}
+  security:
+    public-paths:
+      - /api/auth/register
+      - /api/auth/login
+      - /api/auth/refresh
+      - /api/auth/forgot-password
+      - /api/auth/reset-password
+      - /.well-known/**
+  jwt:
+    issuer: ${JWT_ISSUER:http://localhost:8081}
+    access-token-ttl: 15m
+    refresh-token-ttl: 14d
+    # PKCS#8 PEM. In AWS this comes from Secrets Manager (/app/<env>/security/jwt-signing-key).
+    private-key-pem: ${JWT_PRIVATE_KEY:}
+    # Development only: generate a throw-away key at startup when no key is configured.
+    allow-ephemeral-key: ${JWT_ALLOW_EPHEMERAL_KEY:false}
+  auth:
+    max-login-attempts: 5
+    login-lockout: 15m
+    password-reset-ttl: 30m
+  bootstrap:
+    admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}

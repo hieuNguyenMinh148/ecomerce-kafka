@@ -1,0 +1,36 @@
+server:
+  port: 8084
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: cart-service
+  config:
+    import: classpath:observability-defaults.yml
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+app:
+  environment: ${APP_ENV:local}
+  clients:
+    product-service:
+      url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  cart:
+    ttl: 7d
+    max-lines: 50
+    max-quantity: 99

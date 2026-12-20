@@ -1,0 +1,9 @@
+# Production overrides. Secrets (DB_PASSWORD, REDIS_PASSWORD, ...) are injected by ECS from AWS Secrets Manager.
+spring:
+  jpa:
+    show-sql: false
+logging:
+  level:
+    root: INFO
+app:
+  environment: prod
