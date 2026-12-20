@@ -5,7 +5,8 @@ Phase 4 được chia thành các lát nhỏ để luôn có file giao sớm. M�
 | Lát | Nội dung | Trạng thái |
 |---|---|---|
 | **4.1** | Hợp đồng command/event, Kafka retry + DLT, **order-orchestrator (saga)**, xử lý command của inventory-service và order-service | **Đã viết, chưa compile** |
-| 4.2 | payment-service (adapter mock) và shipping-service | Chưa làm |
+| **4.2.1** | **payment-service**: adapter provider (mock), webhook có chữ ký, hoàn tiền, khôi phục payment bị kẹt, API admin | **Đã viết, chưa compile** |
+| 4.2.2 | shipping-service (phí vận chuyển, tạo vận đơn, theo dõi) | Chưa làm |
 | 4.3 | notification-service, hủy đơn, admin đổi trạng thái đơn và xử lý saga `NEEDS_REVIEW`, smoke test end-to-end | Chưa làm |
 
 ## Trạng thái kiểm chứng
@@ -76,3 +77,81 @@ mvn -f backend/pom.xml -DskipTests install
 
 Xem saga của một đơn: `GET http://localhost:8089/api/admin/sagas/orders/<orderId>` với token admin.
 Message lỗi: kiểm tra topic `*-dlt` bằng Kafka UI (`docker compose --profile tools up -d`, cổng 8090).
+
+
+---
+
+# Lát 4.2.1: payment-service (cổng 8086)
+
+Sau 4.2.1 saga đã có người trả lời `RequestPayment` và `RefundPayment`. Saga chỉ chạy trọn vẹn sau 4.2.2 (shipping).
+
+## File sửa so với 4.1
+
+| File | Thay đổi |
+|---|---|
+| `backend/services/pom.xml` | Thêm module `payment-service` |
+| `scripts/dev-env.sh` | Thêm `PAYMENT_WEBHOOK_SECRET` |
+
+File mới: toàn bộ `backend/services/payment-service/` và `scripts/payment-webhook.sh`.
+
+## Nguyên tắc cốt lõi: tiền không di chuyển bên trong transaction DB
+
+Gọi provider không thể rollback, nên mỗi thao tác tách thành ba bước:
+
+1. Transaction ngắn ghi ý định (payment `PENDING`/`REFUNDING`) và inbox, rồi commit.
+2. Gọi provider, kèm **idempotency key = payment id** (gọi lại không thu tiền lần hai).
+3. Transaction thứ hai ghi kết quả và event vào outbox.
+
+Nếu tiến trình chết giữa bước 1 và 3, payment kẹt ở `PENDING`/`REFUNDING`. `PaymentRecoveryJob` (mỗi 30 giây) nhận lại các payment quá 60 giây chưa xong,
+"giành quyền" bằng một câu UPDATE nguyên tử (hai instance không bao giờ xử lý cùng một payment), rồi gọi lại provider.
+Hết số lần thử (mặc định 5) thì payment bị đánh `FAILED` (hoặc `REFUND_FAILED`) và phát event để saga bù trừ thay vì chờ mãi.
+
+## Trạng thái payment
+
+`PENDING -> SUCCEEDED | FAILED`, `SUCCEEDED -> REFUNDING -> REFUNDED | REFUND_FAILED`. Mỗi lần gọi provider được ghi vào `payment_transactions` (lịch sử giao dịch để đối soát).
+
+## Quy tắc hoàn tiền (command `RefundPayment`)
+
+| Payment hiện tại | Hành động |
+|---|---|
+| không tồn tại, `FAILED`, `REFUNDED` | Trả `PaymentRefunded` ngay (không có gì để hoàn) |
+| `SUCCEEDED`, `REFUND_FAILED` | Hoàn tiền qua provider |
+| `PENDING` | Trả `PaymentRefundFailed`, saga chuyển `NEEDS_REVIEW` (không đoán khi provider chưa trả lời) |
+
+## Adapter provider
+
+`PaymentProvider` là cổng (port); chọn adapter bằng `app.payment.provider`. Adapter thật (Stripe, VNPay, MoMo) chỉ cần implement interface này.
+`MockPaymentProvider` quyết định kết quả theo **số lẻ của số tiền**: `.13` bị từ chối, `.99` ở trạng thái `PENDING` chờ webhook, `.66` hoàn tiền bị từ chối, còn lại thành công.
+
+## Webhook
+
+`POST /api/payments/webhook/mock` không dùng JWT; người gọi được xác thực bằng `X-Signature: sha256=<HMAC-SHA256 của body thô>` với `PAYMENT_WEBHOOK_SECRET`
+(so sánh thời gian hằng số, kiểm tra trên đúng các byte nhận được trước khi parse). Gửi lại nhiều lần vẫn an toàn.
+Thử nhanh: `./scripts/payment-webhook.sh <providerReference> SUCCEEDED`.
+
+## API
+
+| Endpoint | Quyền |
+|---|---|
+| `GET /api/payments/orders/{orderId}` (khách xem trạng thái thanh toán đơn của mình, không lộ mã provider) | đăng nhập |
+| `GET /api/admin/payments` (lọc `status, orderId, userId, from, to`), `/{id}`, `/orders/{orderId}` | `payment:read` |
+| `GET /api/admin/payments/reconciliation?from=&to=` (tổng theo trạng thái để đối chiếu báo cáo của provider) | `payment:read` |
+| `POST /api/admin/payments/{id}/refund` body `{"reason": "..."}` (trả 202) | `payment:refund` |
+
+## Cấu hình và secret
+
+| Biến / thuộc tính | Ý nghĩa |
+|---|---|
+| `app.payment.provider` | `mock` (mặc định) |
+| `PAYMENT_WEBHOOK_SECRET` | Khóa HMAC; để trống thì webhook trả 503. Production: `/app/<env>/payment/webhook-secret` trong Secrets Manager |
+| `app.payment.max-charge-attempts`, `stale-after`, `recovery-interval-ms` | Chính sách khôi phục |
+
+## Kiểm tra
+
+```bash
+mvn -f backend/pom.xml -DskipTests install && ./scripts/verify.sh
+source scripts/dev-env.sh && ./scripts/run-service.sh payment-service
+```
+
+Unit test: `PaymentServiceTest` (17 kịch bản: thu tiền thành công/bị từ chối/pending/provider không với tới, lệnh trùng, webhook, các nhánh hoàn tiền, khôi phục),
+`MockPaymentProviderTest`, `WebhookSignatureVerifierTest`.

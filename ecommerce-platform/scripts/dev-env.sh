@@ -34,3 +34,9 @@ if [ -z "${BOOTSTRAP_ADMIN_PASSWORD:-}" ]; then
   export BOOTSTRAP_ADMIN_PASSWORD
   echo "Bootstrap admin: $BOOTSTRAP_ADMIN_EMAIL / $BOOTSTRAP_ADMIN_PASSWORD  (valid in this shell only)"
 fi
+
+# Shared secret that signs payment-provider webhooks (production: AWS Secrets Manager).
+if [ -z "${PAYMENT_WEBHOOK_SECRET:-}" ]; then
+  PAYMENT_WEBHOOK_SECRET="whsec-$(LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 32)"
+  export PAYMENT_WEBHOOK_SECRET
+fi

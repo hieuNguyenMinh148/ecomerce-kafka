@@ -1,0 +1,61 @@
+server:
+  port: 8086
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: payment-service
+  config:
+    import: classpath:observability-defaults.yml
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payment_db}
+    username: ${DB_USERNAME:payment_svc}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration,classpath:db/outbox
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+app:
+  environment: ${APP_ENV:local}
+  security:
+    # The provider calls this endpoint without a JWT; it is protected by an HMAC signature instead.
+    public-paths:
+      - /api/payments/webhook/**
+  payment:
+    provider: mock
+    # Secret shared with the payment provider (AWS Secrets Manager: /app/<env>/payment/webhook-secret).
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+    max-charge-attempts: 5
+    stale-after: 60s
+    recovery-interval-ms: 30000
