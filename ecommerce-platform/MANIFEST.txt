@@ -1,0 +1,46 @@
+Phase 4.1 change set (on top of Phase 3). Unzip over the repository root.
+MODIFIED files replace the previous version completely.
+
+MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/EventTypes.java
+NEW       backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/InventoryMessages.java
+MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/OrderCreated.java
+NEW       backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/OrderMessages.java
+NEW       backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/PaymentMessages.java
+NEW       backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/ShippingMessages.java
+NEW       backend/orchestrator/order-orchestrator/Dockerfile
+NEW       backend/orchestrator/order-orchestrator/pom.xml
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/OrchestratorApplication.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/config/OrchestratorConfig.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/config/SagaProperties.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/controller/SagaAdminController.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/dto/response/SagaDetailResponse.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/dto/response/SagaResponse.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/dto/response/SagaStepResponse.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/entity/Saga.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/entity/SagaState.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/entity/SagaStepHistory.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/event/SagaEventsListener.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/repository/SagaRepository.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/repository/SagaStepHistoryRepository.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaCommandSender.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaMessageRouter.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaQueryService.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaService.java
+NEW       backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaTimeoutJob.java
+NEW       backend/orchestrator/order-orchestrator/src/main/resources/application-prod.yml
+NEW       backend/orchestrator/order-orchestrator/src/main/resources/application.yml
+NEW       backend/orchestrator/order-orchestrator/src/main/resources/db/migration/V1__saga_schema.sql
+NEW       backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/service/SagaServiceTest.java
+NEW       backend/orchestrator/pom.xml
+MODIFIED  backend/pom.xml
+NEW       backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/event/InventoryCommandHandler.java
+NEW       backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/event/InventoryCommandsListener.java
+MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/event/InventoryEventPublisher.java
+MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/event/ProductEventsListener.java
+NEW       backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/event/InventoryCommandHandlerTest.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/event/OrderCommandsListener.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/event/OrderEventPublisher.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/service/OrderLifecycleService.java
+MODIFIED  backend/services/order-service/src/main/java/com/company/ecommerce/order/service/OrderService.java
+NEW       backend/services/order-service/src/test/java/com/company/ecommerce/order/service/OrderLifecycleServiceTest.java
+NEW       docs/PHASE4-GUIDE.md

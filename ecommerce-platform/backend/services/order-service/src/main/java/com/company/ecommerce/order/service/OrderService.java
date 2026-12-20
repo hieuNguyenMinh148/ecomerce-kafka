@@ -228,11 +228,16 @@ public class OrderService {
                 .map(i -> new OrderCreated.Item(i.getProductId(), i.getSku(), i.getProductName(),
                         i.getQuantity(), i.getUnitPrice()))
                 .toList();
+        ShippingAddress delivery = order.getShippingAddress();
+        OrderCreated.ShippingAddress address = new OrderCreated.ShippingAddress(delivery.getRecipientName(),
+                delivery.getPhone(), delivery.getAddressLine(), delivery.getWard(), delivery.getDistrict(),
+                delivery.getProvince());
         String id = order.getId().toString();
         EventEnvelope<OrderCreated> envelope = EventEnvelope.create(
                 EventTypes.ORDER_CREATED, 1, id, order.getVersion(), OutboxPublisher.currentCorrelationId(),
                 null, null,
-                new OrderCreated(order.getId(), order.getUserId(), order.getCurrency(), order.getTotal(), items));
+                new OrderCreated(order.getId(), order.getUserId(), order.getCurrency(), order.getTotal(),
+                        order.getShippingFee(), items, address));
         outbox.publish(new OutboxMessage(Topics.ORDER_EVENTS, "Order", id, id, envelope));
     }
 }

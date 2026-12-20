@@ -26,4 +26,15 @@ public class InventoryEventPublisher {
                 new LowStockDetected(productId, available, threshold));
         outbox.publish(new OutboxMessage(Topics.INVENTORY_ALERTS, "Stock", id, id, envelope));
     }
+
+    /**
+     * Answers a saga command on inventory.events. The reply keeps the command's saga and correlation ids and points
+     * back to it (causation), so one order can be followed across services in the logs.
+     */
+    public void reply(String eventType, UUID orderId, Object payload, EventEnvelope<?> command) {
+        String id = orderId.toString();
+        EventEnvelope<Object> envelope = EventEnvelope.create(eventType, 1, id, 0, command.correlationId(),
+                command.eventId().toString(), command.sagaId(), payload);
+        outbox.publish(new OutboxMessage(Topics.INVENTORY_EVENTS, "Reservation", id, id, envelope));
+    }
 }
