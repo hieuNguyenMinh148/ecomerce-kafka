@@ -7,7 +7,8 @@ Phase 4 được chia thành các lát nhỏ để luôn có file giao sớm. M�
 | **4.1** | Hợp đồng command/event, Kafka retry + DLT, **order-orchestrator (saga)**, xử lý command của inventory-service và order-service | **Đã viết, chưa compile** |
 | **4.2.1** | **payment-service**: adapter provider (mock), webhook có chữ ký, hoàn tiền, khôi phục payment bị kẹt, API admin | **Đã viết, chưa compile** |
 | **4.2.2** | **shipping-service**: phí theo tỉnh, tạo vận đơn, theo dõi; order-service lấy phí thật và cập nhật trạng thái theo vận đơn | **Đã viết, chưa compile** |
-| 4.3 | notification-service, hủy đơn, admin đổi trạng thái đơn và xử lý saga `NEEDS_REVIEW`, smoke test end-to-end | Chưa làm |
+| **4.3.1** | **notification-service**: e-mail cho đăng ký, đặt lại mật khẩu, đơn hàng, thanh toán, vận chuyển; lịch sử thông báo | **Đã viết, chưa compile** |
+| 4.3.2 | Hủy đơn (saga hủy), admin đổi trạng thái đơn, xử lý saga `NEEDS_REVIEW`, smoke test end-to-end | Chưa làm |
 
 ## Trạng thái kiểm chứng
 
@@ -232,3 +233,64 @@ Các tình huống thử nhanh: địa chỉ có `[flaky]` (retry), địa chỉ
 
 Hủy vận đơn (`CancelShipment`) và saga hủy đơn, admin đổi trạng thái đơn và xử lý saga `NEEDS_REVIEW`, notification-service, smoke test tự động toàn bộ saga.
 Ở 4.2.2 payment-service và shipping-service chưa có test tích hợp với Kafka thật; kiểm tra bằng unit test và chạy tay như trên.
+
+
+---
+
+# Lát 4.3.1: notification-service (cổng 8088)
+
+## File sửa so với 4.2.2
+
+Chỉ `backend/services/pom.xml` (thêm module `notification-service`) và tài liệu này. Còn lại là file mới.
+
+## Nguyên tắc: thông báo không bao giờ ảnh hưởng nghiệp vụ
+
+E-mail được gửi **sau khi** đơn, thanh toán hay vận đơn đã thành công. Gửi lỗi chỉ dẫn đến thử lại, không bao giờ rollback đơn đã xác nhận (đúng yêu cầu của saga).
+Ba bước giống payment-service: (1) transaction ngắn lưu thông báo và inbox, (2) gửi mail ngoài transaction, (3) transaction ghi kết quả (`SENT` hoặc `FAILED`).
+`NotificationRetryJob` (mỗi 30 giây) gửi lại thông báo chưa tới nơi sau 60 giây, tối đa 5 lần, giành quyền bằng một UPDATE nguyên tử nên nhiều instance không gửi trùng.
+
+## Tìm người nhận mà không gọi service khác
+
+| Dữ liệu | Nguồn | Ghi chú |
+|---|---|---|
+| e-mail và tên của user | event `UserRegistered`, `PasswordResetRequested` | Bảng `recipients` |
+| chủ của đơn hàng | event `OrderCreated` | Bảng `order_users`; event thanh toán và vận chuyển chỉ mang `orderId` |
+
+Nếu event đơn hàng đến trước khi `OrderCreated` được xử lý, handler ném lỗi có chủ đích: cả message (kể cả bản ghi inbox) rollback và Kafka gửi lại sau vài giây (retry topic).
+User không có e-mail đã biết (đăng ký trước khi notification-service tồn tại) thì thông báo được ghi `SKIPPED`, không gửi, không thử lại.
+Hạn chế: đổi e-mail chưa có (user-service chưa hỗ trợ); đổi tên hiển thị không cập nhật vào `recipients`.
+
+## Bí mật không được lưu
+
+E-mail đặt lại mật khẩu chứa token. Nội dung này **không được lưu vào DB** (cột `body` ghi `[content not stored]`, `retryable=false`).
+Gửi lỗi thì thông báo ở trạng thái `FAILED` và không thử lại; người dùng chỉ cần bấm "quên mật khẩu" lần nữa. Lịch sử thông báo của khách không bao giờ trả nội dung thư.
+
+## Các loại thông báo
+
+Chào mừng; đặt lại mật khẩu; đơn hàng xác nhận, bị hủy, đã giao; thanh toán thành công, thất bại, đã hoàn tiền; vận đơn được tạo; cập nhật vận chuyển
+(chỉ `PICKED_UP`, `OUT_FOR_DELIVERY`, `DELIVERY_FAILED`, các bước giữa chừng không gửi để tránh làm phiền). Nội dung tiếng Việt, mã đơn hiển thị dạng `#1A2B3C4D`.
+
+## Adapter gửi mail
+
+`EmailSender` là cổng; chọn bằng `NOTIFICATION_EMAIL_PROVIDER`:
+
+| Giá trị | Hành vi |
+|---|---|
+| `log` (mặc định) | Ghi nội dung thư vào log ứng dụng (phát triển, không cần SMTP) |
+| `smtp` | Gửi thật qua SMTP, ví dụ endpoint SMTP của Amazon SES. Cấu hình `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (production lấy từ `/app/<env>/email/smtp-credentials` trong Secrets Manager), `NOTIFICATION_FROM`, `FRONTEND_URL` |
+
+## API
+
+| Endpoint | Quyền |
+|---|---|
+| `GET /api/notifications` (lịch sử thông báo của chính mình: loại, tiêu đề, trạng thái, thời điểm gửi) | đăng nhập |
+| `GET /api/admin/notifications?status=FAILED` (theo dõi gửi lỗi: người nhận, số lần thử, lỗi cuối) | `customer:read` |
+
+## Kiểm tra
+
+```bash
+mvn -f backend/pom.xml -DskipTests install && mvn -f backend/pom.xml test
+source scripts/dev-env.sh && ./scripts/run-service.sh notification-service
+```
+Đăng ký một tài khoản mới (hoặc quên mật khẩu) rồi xem log của notification-service: sẽ có dòng `E-MAIL to=... subject=...`.
+Unit test: `NotificationServiceTest` (13 kịch bản: từng loại event, chủ đơn chưa biết thì thử lại, người nhận không rõ, gửi lỗi rồi gửi lại, tranh chấp giữa các instance, event trùng, bí mật không lưu) và `EmailTemplatesTest`.
