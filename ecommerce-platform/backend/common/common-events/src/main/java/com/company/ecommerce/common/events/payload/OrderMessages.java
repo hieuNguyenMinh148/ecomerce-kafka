@@ -22,4 +22,7 @@ public final class OrderMessages {
 
     public record OrderCancelled(UUID orderId, UUID userId, String reason) {
     }
+
+    public record OrderDelivered(UUID orderId, UUID userId) {
+    }
 }

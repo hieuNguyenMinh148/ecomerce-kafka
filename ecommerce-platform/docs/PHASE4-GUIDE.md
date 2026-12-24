@@ -6,7 +6,7 @@ Phase 4 được chia thành các lát nhỏ để luôn có file giao sớm. M�
 |---|---|---|
 | **4.1** | Hợp đồng command/event, Kafka retry + DLT, **order-orchestrator (saga)**, xử lý command của inventory-service và order-service | **Đã viết, chưa compile** |
 | **4.2.1** | **payment-service**: adapter provider (mock), webhook có chữ ký, hoàn tiền, khôi phục payment bị kẹt, API admin | **Đã viết, chưa compile** |
-| 4.2.2 | shipping-service (phí vận chuyển, tạo vận đơn, theo dõi) | Chưa làm |
+| **4.2.2** | **shipping-service**: phí theo tỉnh, tạo vận đơn, theo dõi; order-service lấy phí thật và cập nhật trạng thái theo vận đơn | **Đã viết, chưa compile** |
 | 4.3 | notification-service, hủy đơn, admin đổi trạng thái đơn và xử lý saga `NEEDS_REVIEW`, smoke test end-to-end | Chưa làm |
 
 ## Trạng thái kiểm chứng
@@ -155,3 +155,80 @@ source scripts/dev-env.sh && ./scripts/run-service.sh payment-service
 
 Unit test: `PaymentServiceTest` (17 kịch bản: thu tiền thành công/bị từ chối/pending/provider không với tới, lệnh trùng, webhook, các nhánh hoàn tiền, khôi phục),
 `MockPaymentProviderTest`, `WebhookSignatureVerifierTest`.
+
+
+---
+
+# Lát 4.2.2: shipping-service (cổng 8087)
+
+Sau 4.2.2, **toàn bộ saga có thể chạy đến `COMPLETED`**: orchestrator, inventory, payment, shipping và order đều đã có mặt.
+Cần chạy cả 7 tiến trình: user, product, inventory, order, payment, shipping, order-orchestrator (cart không bắt buộc).
+
+## File sửa so với 4.2.1
+
+| File | Thay đổi |
+|---|---|
+| `backend/services/pom.xml` | Thêm module `shipping-service` |
+| `common-events/.../EventTypes.java` | Thêm `SHIPMENT_STATUS_CHANGED`, `SHIPMENT_DELIVERED`, `ORDER_DELIVERED` |
+| `common-events/.../ShippingMessages.java` | Thêm `ShipmentStatusChanged`, `ShipmentDelivered` |
+| `common-events/.../OrderMessages.java` | Thêm `OrderDelivered` |
+| `order-service/.../OrderLifecycleService.java` | Thêm `markShipped`, `markDelivered` |
+| `order-service/.../FlatRateShippingFeeCalculator.java` | Chỉ bật khi `app.order.shipping-fee-mode=flat` |
+| `order-service/src/main/resources/application.yml` | `shipping-fee-mode` (mặc định `remote`) và URL shipping-service |
+| `scripts/smoke-phase3.sh` | Phí ship giờ khác 0 và saga có thể đổi trạng thái đơn, nên kiểm tra `total = subtotal + shippingFee` và chấp nhận `PENDING` hoặc `CONFIRMED` |
+
+**Thay đổi hành vi quan trọng**: order-service mặc định **gọi shipping-service để tính phí**. Nếu shipping-service không chạy, đặt đơn trả 503 (không đoán phí).
+Muốn chạy không cần shipping-service: `ORDER_SHIPPING_FEE_MODE=flat`.
+
+## Phí vận chuyển
+
+Bảng `shipping_rates` theo tỉnh (seed: `default` 30.000, `ho chi minh` 20.000, `ha noi` và `da nang` 25.000; kèm số ngày giao ước tính).
+Tên tỉnh được chuẩn hóa (bỏ dấu, chữ thường, bỏ tiền tố "TP.", "Thành phố", "Tỉnh"), nên "TP. Hồ Chí Minh" và "ho chi minh" là một.
+Tỉnh không có trong bảng dùng dòng `default`. Đơn có tạm tính từ `app.shipping.free-shipping-threshold` (mặc định 1.000.000) được miễn phí vận chuyển.
+Về lâu dài nên dùng ô chọn tỉnh ở giao diện thay cho nhập tự do.
+
+## Adapter hãng vận chuyển
+
+`CarrierClient` là cổng (port); hãng thật (GHN, GHTK, Viettel Post) chỉ cần implement interface, chọn bằng `app.shipping.carrier`.
+`MockCarrierClient` quyết định theo **dòng địa chỉ** để thử saga: chứa `[fail]` thì luôn bị từ chối (saga thử lại 5 lần rồi `NEEDS_REVIEW`),
+chứa `[flaky]` thì hai lần đầu lỗi, lần thứ ba thành công (kiểm chứng retry với backoff), còn lại thành công.
+
+## Tạo vận đơn
+
+Gọi hãng vận chuyển nằm **ngoài** transaction DB và dùng mã đơn làm khóa idempotent (đặt lại cùng đơn thì trả lại cùng vận đơn).
+Hãng từ chối là kết quả bình thường: trả `ShipmentFailed`, saga gửi lệnh mới (lần thử mới, id lệnh mới) sau thời gian chờ tăng dần.
+Nếu tiến trình chết sau khi đặt chỗ nhưng trước khi lưu, lần thử sau nhận lại đúng booking cũ và lưu nó.
+
+## Theo dõi và trạng thái đơn
+
+Vòng đời vận đơn: `CREATED -> PICKED_UP -> IN_TRANSIT -> OUT_FOR_DELIVERY -> DELIVERED`, có nhánh `DELIVERY_FAILED -> OUT_FOR_DELIVERY | RETURNED`.
+Nhảy bước trả 409. Mỗi bước phát `ShipmentStatusChanged` (và `ShipmentDelivered` khi giao xong).
+order-service nghe `shipping.events`: `PICKED_UP` chuyển đơn sang `SHIPPED`, `DELIVERED` chuyển sang `DELIVERED` và phát `OrderDelivered`
+(dùng cho đánh giá sản phẩm ở phase sau). Nếu sự kiện đến trước khi saga xác nhận đơn thì bị từ chối có chủ đích để Kafka retry vài giây sau.
+
+## API
+
+| Endpoint | Quyền |
+|---|---|
+| `GET /api/shipping/quote?province=&subtotal=` | công khai (order-service và trang thanh toán dùng) |
+| `GET /api/shipping/track/{trackingNumber}` (chỉ trạng thái và dòng thời gian, không lộ tên, điện thoại, địa chỉ) | công khai |
+| `GET /api/shipments/orders/{orderId}` (vận đơn của đơn của chính mình) | đăng nhập |
+| `GET /api/admin/shipments` (lọc `status, orderId, from, to`), `/{id}`, `/orders/{orderId}` | `shipping:read` |
+| `PATCH /api/admin/shipments/{id}/status` body `{"status":"PICKED_UP","location":"...","description":"..."}` | `shipping:update` |
+| `GET /api/admin/shipping/rates`, `PUT /api/admin/shipping/rates` | `shipping:read`, `shipping:update` |
+
+## Chạy thử saga đầy đủ (thủ công)
+
+```bash
+source scripts/dev-env.sh
+./scripts/run-service.sh shipping-service        # thêm vào các service đã chạy, cùng payment-service và order-orchestrator
+./scripts/smoke-phase3.sh                          # đặt đơn qua API
+# xem saga của đơn: GET http://localhost:8089/api/admin/sagas/orders/<orderId>   (token admin)  -> COMPLETED
+# đơn chuyển CONFIRMED; sau đó admin gọi PATCH /api/admin/shipments/{id}/status lần lượt PICKED_UP, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED
+```
+Các tình huống thử nhanh: địa chỉ có `[flaky]` (retry), địa chỉ có `[fail]` (`NEEDS_REVIEW`), số tiền có phần lẻ `.13` (thanh toán bị từ chối, saga trả kho rồi hủy đơn).
+
+## Chưa làm (chuyển sang 4.3)
+
+Hủy vận đơn (`CancelShipment`) và saga hủy đơn, admin đổi trạng thái đơn và xử lý saga `NEEDS_REVIEW`, notification-service, smoke test tự động toàn bộ saga.
+Ở 4.2.2 payment-service và shipping-service chưa có test tích hợp với Kafka thật; kiểm tra bằng unit test và chạy tay như trên.

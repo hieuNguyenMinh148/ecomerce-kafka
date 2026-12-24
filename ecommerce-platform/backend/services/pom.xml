@@ -21,5 +21,6 @@
         <module>cart-service</module>
         <module>order-service</module>
         <module>payment-service</module>
+        <module>shipping-service</module>
     </modules>
 </project>

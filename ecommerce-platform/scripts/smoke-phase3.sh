@@ -79,8 +79,10 @@ ORDER_2="$(json "${CUSTOMER[@]}" -H "Idempotency-Key: $KEY" -X POST "$ORDER_URL/
 [ "$ORDER_1" = "$ORDER_2" ] && echo "same order returned: $ORDER_1" || { echo "idempotency broken: $ORDER_1 vs $ORDER_2"; exit 1; }
 
 step "10. Order detail and admin view"
-json "${CUSTOMER[@]}" "$ORDER_URL/api/orders/$ORDER_1" | jq -e '.order.status == "PENDING" and .order.total == 398000' >/dev/null && echo "customer view ok"
-json "${ADMIN[@]}" "$ORDER_URL/api/admin/orders?status=PENDING" | jq -e '.totalElements >= 1' >/dev/null && echo "admin list ok"
+json "${CUSTOMER[@]}" "$ORDER_URL/api/orders/$ORDER_1" \
+  | jq -e '(.order.status == "PENDING" or .order.status == "CONFIRMED") and .order.subtotal == 398000 and .order.total == (.order.subtotal + .order.shippingFee)' >/dev/null \
+  && echo "customer view ok"
+json "${ADMIN[@]}" "$ORDER_URL/api/admin/orders?size=5" | jq -e '.totalElements >= 1' >/dev/null && echo "admin list ok"
 
 step "11. Refresh rotation"
 NEW="$(json -X POST "$USER_URL/api/auth/refresh" -d "{\"refreshToken\":\"$REFRESH\"}")"

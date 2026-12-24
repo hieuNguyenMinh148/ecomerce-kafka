@@ -25,4 +25,12 @@ public final class ShippingMessages {
 
     public record ShipmentFailed(UUID orderId, String reason) {
     }
+
+    /** Every tracking step (picked up, in transit, ...). {@code status} is the ShipmentStatus name. */
+    public record ShipmentStatusChanged(UUID orderId, UUID shipmentId, String trackingNumber, String status,
+                                        String description) {
+    }
+
+    public record ShipmentDelivered(UUID orderId, UUID shipmentId, String trackingNumber) {
+    }
 }

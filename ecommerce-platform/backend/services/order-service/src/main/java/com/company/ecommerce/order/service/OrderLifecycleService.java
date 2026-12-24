@@ -3,6 +3,8 @@ package com.company.ecommerce.order.service;
 import com.company.ecommerce.common.events.EventEnvelope;
 import com.company.ecommerce.common.events.EventTypes;
 import com.company.ecommerce.common.events.payload.OrderMessages;
+import com.company.ecommerce.common.exception.BusinessException;
+import com.company.ecommerce.common.exception.ErrorCode;
 import com.company.ecommerce.common.exception.ResourceNotFoundException;
 import com.company.ecommerce.order.entity.Order;
 import com.company.ecommerce.order.entity.OrderStatus;
@@ -71,6 +73,57 @@ public class OrderLifecycleService {
         transition(order, OrderStatus.CANCELLED, reason);
         events.publish(EventTypes.ORDER_CANCELLED, orderId, order.getVersion(),
                 new OrderMessages.OrderCancelled(orderId, order.getUserId(), reason), command);
+    }
+
+    /**
+     * The carrier picked the parcel up. If the saga has not confirmed the order yet (PENDING) this fails on purpose:
+     * the Kafka retry topics redeliver the event a few seconds later, when the saga has finished.
+     */
+    @Transactional
+    public void markShipped(UUID orderId) {
+        Order order = find(orderId);
+        switch (order.getStatus()) {
+            case SHIPPED, DELIVERED -> {
+                log.info("Order {} is already {}", orderId, order.getStatus());
+                return;
+            }
+            case CANCELLED -> {
+                log.warn("Order {} was cancelled but the carrier picked it up: needs attention", orderId);
+                return;
+            }
+            case PENDING -> throw new BusinessException(ErrorCode.CONFLICT,
+                    "Order " + orderId + " is not confirmed yet, will retry");
+            default -> {
+                // CONFIRMED: proceed
+            }
+        }
+        transition(order, OrderStatus.SHIPPED, "Handed to the carrier");
+    }
+
+    @Transactional
+    public void markDelivered(UUID orderId, EventEnvelope<?> cause) {
+        Order order = find(orderId);
+        switch (order.getStatus()) {
+            case DELIVERED -> {
+                log.info("Order {} is already delivered", orderId);
+                return;
+            }
+            case CANCELLED -> {
+                log.warn("Order {} was cancelled but is reported delivered: needs attention", orderId);
+                return;
+            }
+            case PENDING -> throw new BusinessException(ErrorCode.CONFLICT,
+                    "Order " + orderId + " is not confirmed yet, will retry");
+            default -> {
+                // CONFIRMED or SHIPPED: proceed
+            }
+        }
+        if (order.getStatus() == OrderStatus.CONFIRMED) {
+            transition(order, OrderStatus.SHIPPED, "Handed to the carrier (implied by the delivery)");
+        }
+        transition(order, OrderStatus.DELIVERED, "Delivered to the customer");
+        events.publish(EventTypes.ORDER_DELIVERED, orderId, order.getVersion(),
+                new OrderMessages.OrderDelivered(orderId, order.getUserId()), cause);
     }
 
     private void transition(Order order, OrderStatus next, String reason) {

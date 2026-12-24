@@ -51,6 +51,9 @@ app:
   clients:
     product-service:
       url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+    shipping-service:
+      url: ${SHIPPING_SERVICE_URL:http://localhost:8087}
   order:
-    # Replaced by a call to shipping-service in Phase 4.
+    # remote = ask shipping-service for the fee (default); flat = fixed fee below (no shipping-service needed).
+    shipping-fee-mode: ${ORDER_SHIPPING_FEE_MODE:remote}
     flat-shipping-fee: 0

@@ -23,6 +23,7 @@ public final class EventTypes {
     public static final String ORDER_CREATED = "OrderCreated";
     public static final String ORDER_CONFIRMED = "OrderConfirmed";
     public static final String ORDER_CANCELLED = "OrderCancelled";
+    public static final String ORDER_DELIVERED = "OrderDelivered";
 
     // order.commands
     public static final String MARK_ORDER_CONFIRMED = "MarkOrderConfirmed";
@@ -57,4 +58,6 @@ public final class EventTypes {
     // shipping.events
     public static final String SHIPMENT_CREATED = "ShipmentCreated";
     public static final String SHIPMENT_FAILED = "ShipmentFailed";
+    public static final String SHIPMENT_STATUS_CHANGED = "ShipmentStatusChanged";
+    public static final String SHIPMENT_DELIVERED = "ShipmentDelivered";
 }
