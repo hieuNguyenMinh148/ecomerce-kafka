@@ -10,7 +10,7 @@ Phase 4 được chia thành các lát nhỏ để luôn có file giao sớm. M�
 | **4.3.1** | **notification-service**: e-mail cho đăng ký, đặt lại mật khẩu, đơn hàng, thanh toán, vận chuyển; lịch sử thông báo | **Đã viết, chưa compile** |
 | **4.3.2.1** | **Nền cho hủy đơn đã xác nhận**: `RestockInventory` (trả hàng về kho) và `CancelShipment` (hủy vận đơn trước khi lấy hàng) ở inventory-service và shipping-service | **Đã viết, chưa compile** |
 | **4.3.2.2** | **Saga hủy đơn** trong orchestrator, API hủy đơn ở order-service, xử lý saga `NEEDS_REVIEW` | **Đã viết, chưa compile** |
-| 4.3.2.3 | Smoke test end-to-end toàn bộ saga | Chưa làm |
+| **4.3.2.3** | **Script chạy toàn bộ service và smoke test end-to-end của saga** | **Đã viết, chưa chạy** |
 
 ## Trạng thái kiểm chứng
 
@@ -422,6 +422,42 @@ Test mới: `SagaCancellationTest` (11 kịch bản: hủy trọn vẹn, hãng t
 Chạy tay: đặt đơn, đợi `CONFIRMED`, gọi `POST /api/orders/{id}/cancel`, rồi xem `GET /api/admin/sagas/orders/{orderId}` (đi qua các trạng thái `CANCEL_*` đến `CANCELLED`).
 Thử nhánh từ chối: đặt đơn, admin đổi vận đơn sang `PICKED_UP`, rồi hủy.
 
-## Còn lại của Phase 4
 
-Lát 4.3.2.3: smoke test tự động cho toàn bộ saga (đặt đơn đến `CONFIRMED`, hủy, nhánh từ chối) và dọn tài liệu.
+
+---
+
+# Lát 4.3.2.3: chạy toàn bộ hệ thống và kiểm thử end-to-end
+
+**Phase 4 đã viết xong.** Chưa phần nào được compile hay chạy thật; smoke test dưới đây chính là cách kiểm chứng toàn bộ một lượt sau khi build xanh.
+
+## Chạy tất cả
+
+```bash
+./scripts/dev-up.sh                          # Postgres, Redis, Kafka và topic
+mvn -f backend/pom.xml -DskipTests install   # một lần, và sau mỗi lần sửa module common
+./scripts/run-all.sh                         # 9 service chạy nền, log trong .logs/<service>.log; chờ đến khi tất cả "up"
+source scripts/dev-env.sh                    # (cùng shell) biến môi trường và mật khẩu admin
+./scripts/smoke-phase4.sh                    # cần jq
+./scripts/stop-all.sh                        # dừng khi xong
+```
+`run-all.sh` tự nạp `dev-env.sh` cho các tiến trình con. Nếu một service không lên, script in 25 dòng log cuối của service đó.
+Mỗi service chạy bằng một JVM (khoảng 400-600 MB): máy cần tối thiểu 8 GB RAM trống. Máy yếu có thể bỏ `cart-service` khỏi danh sách trong `run-all.sh`.
+
+## Smoke test kiểm tra điều gì
+
+| Kịch bản | Đường đi được kiểm chứng |
+|---|---|
+| **A** đặt đơn rồi hủy | đơn `CONFIRMED`, saga `COMPLETED`, payment `SUCCEEDED`, vận đơn `CREATED`, kho 8 còn 8 và đã trừ; e-mail xác nhận. Hủy: đơn `CANCELLED`, saga `CANCELLED`, payment `REFUNDED`, vận đơn `CANCELLED`, kho về 10; e-mail hủy |
+| **B** thẻ bị từ chối | (số tiền lẻ `.13`) payment `FAILED`, kho được trả lại, đơn và saga `CANCELLED`; e-mail thanh toán thất bại |
+| **C** giao hàng | `PICKED_UP` làm đơn `SHIPPED`; hủy bị từ chối bằng 422; giao xong đơn `DELIVERED`, e-mail đã giao, tra cứu công khai theo mã vận đơn |
+| **D** hãng vận chuyển chập chờn | (địa chỉ có `[flaky]`) saga thử lại hai lần với backoff rồi đơn vẫn `CONFIRMED`, `retryCount = 2` |
+
+Mỗi bước chờ tối đa 30-120 giây và dừng ngay với thông báo "timed out waiting for: ..." nói rõ bước nào kẹt.
+Nếu kẹt: xem `GET http://localhost:8089/api/admin/sagas/orders/<orderId>` (trạng thái và lịch sử từng bước của saga), `.logs/<service>.log`, và các topic `*-dlt` trên Kafka UI (`docker compose --profile tools up -d`, cổng 8090).
+
+## Các điểm chưa làm của Phase 4 (ghi nhận)
+
+- Khách chưa được báo tự động khi yêu cầu hủy bị từ chối vì hàng đã giao cho hãng.
+- Các lý do dừng `REFUND_FAILED`, `CANCEL_FAILED`, `OTHER` chưa có thao tác tự động cho nhân viên.
+- Test tích hợp với Kafka thật chưa có (đã có Testcontainers cho outbox và kho); smoke test thay cho phần đó.
+- Admin đổi trạng thái đơn trực tiếp không có chủ đích: trạng thái đơn do saga và vận đơn quyết định; nhân viên tác động qua hủy đơn và qua trạng thái vận đơn.

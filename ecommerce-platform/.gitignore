@@ -24,3 +24,6 @@ node_modules/
 .next/
 
 .DS_Store
+
+# Local service logs and PID files (scripts/run-all.sh)
+.logs/

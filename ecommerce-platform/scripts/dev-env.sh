@@ -30,13 +30,13 @@ export JWT_PRIVATE_KEY
 # First SUPER_ADMIN (created by user-service on startup if it does not exist yet).
 export BOOTSTRAP_ADMIN_EMAIL="${BOOTSTRAP_ADMIN_EMAIL:-admin@example.local}"
 if [ -z "${BOOTSTRAP_ADMIN_PASSWORD:-}" ]; then
-  BOOTSTRAP_ADMIN_PASSWORD="Adm1n-$(LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 12)"
-  export BOOTSTRAP_ADMIN_PASSWORD
-  echo "Bootstrap admin: $BOOTSTRAP_ADMIN_EMAIL / $BOOTSTRAP_ADMIN_PASSWORD  (valid in this shell only)"
+    BOOTSTRAP_ADMIN_PASSWORD="Adm1n-$(openssl rand -hex 6)"
+    export BOOTSTRAP_ADMIN_PASSWORD
+    echo "Bootstrap admin: $BOOTSTRAP_ADMIN_EMAIL / $BOOTSTRAP_ADMIN_PASSWORD  (valid in this shell only)"
 fi
 
 # Shared secret that signs payment-provider webhooks (production: AWS Secrets Manager).
 if [ -z "${PAYMENT_WEBHOOK_SECRET:-}" ]; then
-  PAYMENT_WEBHOOK_SECRET="whsec-$(LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 32)"
+  PAYMENT_WEBHOOK_SECRET="whsec-$(openssl rand -hex 6)"
   export PAYMENT_WEBHOOK_SECRET
 fi
