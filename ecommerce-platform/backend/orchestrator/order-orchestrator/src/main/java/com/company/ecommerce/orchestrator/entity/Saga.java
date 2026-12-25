@@ -62,6 +62,14 @@ public class Saga {
     @Column(name = "failure_reason", length = 500)
     private String failureReason;
 
+    /** Times staff restarted the shipment step after NEEDS_REVIEW. */
+    @Column(name = "resume_count", nullable = false)
+    private int resumeCount;
+
+    /** Why the saga stopped for a human: SHIPMENT_FAILED, REFUND_FAILED, CANCEL_FAILED or OTHER. */
+    @Column(name = "review_code", length = 30)
+    private String reviewCode;
+
     @Version
     private long version;
 

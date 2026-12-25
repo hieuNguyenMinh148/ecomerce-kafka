@@ -9,7 +9,7 @@ Phase 4 được chia thành các lát nhỏ để luôn có file giao sớm. M�
 | **4.2.2** | **shipping-service**: phí theo tỉnh, tạo vận đơn, theo dõi; order-service lấy phí thật và cập nhật trạng thái theo vận đơn | **Đã viết, chưa compile** |
 | **4.3.1** | **notification-service**: e-mail cho đăng ký, đặt lại mật khẩu, đơn hàng, thanh toán, vận chuyển; lịch sử thông báo | **Đã viết, chưa compile** |
 | **4.3.2.1** | **Nền cho hủy đơn đã xác nhận**: `RestockInventory` (trả hàng về kho) và `CancelShipment` (hủy vận đơn trước khi lấy hàng) ở inventory-service và shipping-service | **Đã viết, chưa compile** |
-| 4.3.2.2 | orchestrator: saga hủy đơn và xử lý `NEEDS_REVIEW`; order-service: API hủy đơn | Chưa làm |
+| **4.3.2.2** | **Saga hủy đơn** trong orchestrator, API hủy đơn ở order-service, xử lý saga `NEEDS_REVIEW` | **Đã viết, chưa compile** |
 | 4.3.2.3 | Smoke test end-to-end toàn bộ saga | Chưa làm |
 
 ## Trạng thái kiểm chứng
@@ -349,3 +349,79 @@ mvn -f backend/pom.xml -DskipTests install && mvn -f backend/pom.xml test
 ./scripts/verify.sh --with-it      # cần Docker: InventoryRestockIT chạy trên PostgreSQL thật
 ```
 Test mới: `InventoryRestockHandlerTest`, `InventoryRestockIT` (3 kịch bản), `ShipmentCancellationTest` (7 kịch bản), `MockCarrierCancelTest`.
+
+
+---
+
+# Lát 4.3.2.2: hủy đơn và xử lý saga `NEEDS_REVIEW`
+
+## File sửa so với 4.3.2.1
+
+| File | Thay đổi |
+|---|---|
+| `orchestrator/.../entity/SagaState.java` | Thêm `CANCEL_SHIPMENT`, `CANCEL_REFUND`, `CANCEL_RESTOCK` |
+| `orchestrator/.../entity/Saga.java` | Thêm `resumeCount`, `reviewCode` |
+| `orchestrator/.../service/SagaService.java` | Nhánh hủy đơn, timeout của nhánh hủy, hai thao tác của nhân viên, mã lý do dừng |
+| `orchestrator/.../controller/SagaAdminController.java` | Thêm hai thao tác ghi cho nhân viên |
+
+File mới quan trọng: migration `V2__saga_review_and_resume.sql` (hai cột mới trong `saga_instance`), `OrderCancellationService` và `OrderCancellationController` ở order-service.
+
+## Hủy một đơn đã xác nhận
+
+```text
+khách bấm hủy ──POST /api/orders/{id}/cancel──► order-service (kiểm tra luật, ghi lịch sử, outbox)
+                                                   │ OrderCancellationRequested (order.events)
+                                                   ▼
+orchestrator (saga COMPLETED):  CANCEL_SHIPMENT ─► CANCEL_REFUND ─► CANCEL_RESTOCK ─► CANCELLING ─► CANCELLED
+                                 CancelShipment      RefundPayment    RestockInventory   CancelOrder   (OrderCancelled)
+```
+Hoàn tác theo thứ tự ngược: chặn kiện hàng, trả tiền, trả hàng về kho, cuối cùng mới đổi trạng thái đơn. Khách nhận e-mail hủy đơn (notification-service) khi saga xong.
+
+Luật ở order-service:
+
+| Trạng thái đơn | Kết quả |
+|---|---|
+| `CONFIRMED` | 202, bắt đầu saga hủy |
+| `PENDING` | 409: đơn còn đang được xử lý, thử lại sau ít giây |
+| `SHIPPED`, `DELIVERED` | 422: đã giao cho hãng vận chuyển, không hủy được |
+| `CANCELLED` | 409: đã hủy |
+| đơn của người khác | 404 (không lộ sự tồn tại) |
+
+**Khi hãng đã lấy hàng** (`PICKED_UP` trở đi) hoặc hãng từ chối hủy, shipping-service trả `ShipmentCancellationFailed`: saga quay về `COMPLETED`, ghi lý do
+`Cancellation rejected: ...` vào lịch sử, **không hoàn tiền**, đơn giữ nguyên. Hạn chế hiện tại: khách chưa được báo tự động khi bị từ chối (chỉ thấy đơn không đổi
+và nhân viên thấy trong lịch sử saga); thông báo từ chối là việc nên làm ở phase sau.
+
+Hoàn tiền lỗi trong nhánh hủy: saga dừng ở `NEEDS_REVIEW` mã `REFUND_FAILED` (tiền là thứ không được đoán). Mọi bước hủy quá hạn: `NEEDS_REVIEW` mã `CANCEL_FAILED`.
+
+## Xử lý saga `NEEDS_REVIEW` (nhân viên)
+
+`reviewCode` cho biết vì sao saga dừng: `SHIPMENT_FAILED` (hãng không nhận sau 6 lần thử), `REFUND_FAILED`, `CANCEL_FAILED`, `OTHER`.
+
+| Endpoint (quyền `order:update`) | Dùng khi | Tác dụng |
+|---|---|---|
+| `POST /api/admin/sagas/orders/{orderId}/retry-shipment` | `SHIPMENT_FAILED`, đã sửa vấn đề với hãng | Bắt đầu lại bước tạo vận đơn với lượt thử mới (id lệnh mới, không đụng hàng lệnh cũ) |
+| `POST /api/admin/sagas/orders/{orderId}/cancel` | `SHIPMENT_FAILED`, bỏ đơn | Hoàn tiền, trả hàng về kho, hủy đơn (không có vận đơn nào để hủy) |
+
+Gọi sai lý do dừng hoặc sai trạng thái trả 409. Các mã còn lại (`REFUND_FAILED`, `CANCEL_FAILED`, `OTHER`) cần đối soát tay với bên thanh toán/kho rồi sửa dữ liệu; chưa có thao tác tự động.
+Xem danh sách: `GET /api/admin/sagas?state=NEEDS_REVIEW`.
+
+## API mới
+
+| Endpoint | Quyền |
+|---|---|
+| `POST /api/orders/{id}/cancel` body tùy chọn `{"reason": "..."}` (202) | đăng nhập (chủ đơn) |
+| `POST /api/admin/orders/{id}/cancel` | `order:cancel:any` |
+| `POST /api/admin/sagas/orders/{orderId}/retry-shipment`, `/cancel` (202) | `order:update` |
+
+## Kiểm tra
+
+```bash
+mvn -f backend/pom.xml -DskipTests install && mvn -f backend/pom.xml test
+```
+Test mới: `SagaCancellationTest` (11 kịch bản: hủy trọn vẹn, hãng từ chối, hoàn tiền lỗi, yêu cầu trùng, timeout, các thao tác của nhân viên) và `OrderCancellationServiceTest` (6 kịch bản).
+Chạy tay: đặt đơn, đợi `CONFIRMED`, gọi `POST /api/orders/{id}/cancel`, rồi xem `GET /api/admin/sagas/orders/{orderId}` (đi qua các trạng thái `CANCEL_*` đến `CANCELLED`).
+Thử nhánh từ chối: đặt đơn, admin đổi vận đơn sang `PICKED_UP`, rồi hủy.
+
+## Còn lại của Phase 4
+
+Lát 4.3.2.3: smoke test tự động cho toàn bộ saga (đặt đơn đến `CONFIRMED`, hủy, nhánh từ chối) và dọn tài liệu.

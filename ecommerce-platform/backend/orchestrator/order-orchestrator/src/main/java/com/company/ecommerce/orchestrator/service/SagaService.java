@@ -9,6 +9,9 @@ import com.company.ecommerce.common.events.payload.OrderCreated;
 import com.company.ecommerce.common.events.payload.OrderMessages;
 import com.company.ecommerce.common.events.payload.PaymentMessages;
 import com.company.ecommerce.common.events.payload.ShippingMessages;
+import com.company.ecommerce.common.exception.BusinessException;
+import com.company.ecommerce.common.exception.ErrorCode;
+import com.company.ecommerce.common.exception.ResourceNotFoundException;
 import com.company.ecommerce.orchestrator.config.SagaProperties;
 import com.company.ecommerce.orchestrator.entity.Saga;
 import com.company.ecommerce.orchestrator.entity.SagaState;
@@ -30,6 +33,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.company.ecommerce.orchestrator.entity.SagaState.CANCELLED;
+import static com.company.ecommerce.orchestrator.entity.SagaState.CANCEL_REFUND;
+import static com.company.ecommerce.orchestrator.entity.SagaState.CANCEL_RESTOCK;
+import static com.company.ecommerce.orchestrator.entity.SagaState.CANCEL_SHIPMENT;
 import static com.company.ecommerce.orchestrator.entity.SagaState.CANCELLING;
 import static com.company.ecommerce.orchestrator.entity.SagaState.COMPENSATING_INVENTORY;
 import static com.company.ecommerce.orchestrator.entity.SagaState.COMPENSATING_PAYMENT;
@@ -112,6 +118,14 @@ public class SagaService {
                     onOrderConfirmed(envelope.payloadAs(OrderMessages.OrderConfirmed.class));
             case EventTypes.ORDER_CANCELLED ->
                     onOrderCancelled(envelope.payloadAs(OrderMessages.OrderCancelled.class));
+            case EventTypes.ORDER_CANCELLATION_REQUESTED ->
+                    onCancellationRequested(envelope.payloadAs(OrderMessages.OrderCancellationRequested.class));
+            case EventTypes.SHIPMENT_CANCELLED ->
+                    onShipmentCancelled(envelope.payloadAs(ShippingMessages.ShipmentCancelled.class));
+            case EventTypes.SHIPMENT_CANCELLATION_FAILED ->
+                    onShipmentCancellationFailed(envelope.payloadAs(ShippingMessages.ShipmentCancellationFailed.class));
+            case EventTypes.INVENTORY_RESTOCKED ->
+                    onInventoryRestocked(envelope.payloadAs(InventoryMessages.InventoryRestocked.class));
             default -> log.debug("Saga ignores event type {}", eventType);
         }
     }
@@ -233,8 +247,13 @@ public class SagaService {
     }
 
     private void onPaymentRefunded(PaymentMessages.PaymentRefunded event) {
-        Saga saga = expect(event.orderId(), EventTypes.PAYMENT_REFUNDED, COMPENSATING_PAYMENT);
+        Saga saga = expect(event.orderId(), EventTypes.PAYMENT_REFUNDED, COMPENSATING_PAYMENT, CANCEL_REFUND);
         if (saga == null) {
+            return;
+        }
+        if (saga.getState() == CANCEL_REFUND) {
+            record(saga, "CANCEL_REFUND", COMPENSATE, "DONE", null);
+            restockInventory(saga);
             return;
         }
         record(saga, "REFUND_PAYMENT", COMPENSATE, "DONE", null);
@@ -242,12 +261,13 @@ public class SagaService {
     }
 
     private void onRefundFailed(PaymentMessages.PaymentRefundFailed event) {
-        Saga saga = expect(event.orderId(), EventTypes.PAYMENT_REFUND_FAILED, COMPENSATING_PAYMENT);
+        Saga saga = expect(event.orderId(), EventTypes.PAYMENT_REFUND_FAILED, COMPENSATING_PAYMENT, CANCEL_REFUND);
         if (saga == null) {
             return;
         }
-        record(saga, "REFUND_PAYMENT", COMPENSATE, "FAILED", event.reason());
-        needsReview(saga, "Refund failed, reconcile manually: " + event.reason());
+        record(saga, saga.getState() == CANCEL_REFUND ? "CANCEL_REFUND" : "REFUND_PAYMENT", COMPENSATE, "FAILED",
+                event.reason());
+        needsReview(saga, "Refund failed, reconcile manually: " + event.reason(), "REFUND_FAILED");
     }
 
     private void onInventoryReleased(InventoryMessages.InventoryReleased event) {
@@ -307,15 +327,125 @@ public class SagaService {
                     saga.getFailureReason() != null ? saga.getFailureReason() : "Order cancelled");
             case COMPENSATING_PAYMENT, CANCELLING, ORDER_CONFIRMING ->
                     needsReview(saga, "Timed out in state " + saga.getState());
+            case CANCEL_SHIPMENT, CANCEL_REFUND, CANCEL_RESTOCK ->
+                    needsReview(saga, "Cancellation timed out in state " + saga.getState(), "CANCEL_FAILED");
             default -> saga.setDeadlineAt(null);
         }
+    }
+
+    // ------------------------------------------------------------------ cancelling a completed order
+
+    /**
+     * Order-service accepted a cancellation of a CONFIRMED order. Undo in reverse: stop the parcel, give the money
+     * back, put the goods back on the shelf, then mark the order cancelled. Only a COMPLETED saga can be cancelled;
+     * a request for a saga that is still running or already finished is recorded and ignored.
+     */
+    private void onCancellationRequested(OrderMessages.OrderCancellationRequested request) {
+        Saga saga = expect(request.orderId(), EventTypes.ORDER_CANCELLATION_REQUESTED, COMPLETED);
+        if (saga == null) {
+            return;
+        }
+        String reason = "Cancelled by " + request.requestedBy()
+                + (request.reason() == null || request.reason().isBlank() ? "" : ": " + request.reason());
+        saga.setFailureReason(truncate(reason));
+        record(saga, "CANCELLATION_REQUESTED", INFO, "DONE", reason);
+        cancelShipment(saga);
+    }
+
+    private void onShipmentCancelled(ShippingMessages.ShipmentCancelled event) {
+        Saga saga = expect(event.orderId(), EventTypes.SHIPMENT_CANCELLED, CANCEL_SHIPMENT);
+        if (saga == null) {
+            return;
+        }
+        record(saga, "CANCEL_SHIPMENT", COMPENSATE, "DONE", null);
+        cancelRefund(saga);
+    }
+
+    /** The parcel is already with the carrier: the cancellation is refused and the order stays as it was. */
+    private void onShipmentCancellationFailed(ShippingMessages.ShipmentCancellationFailed event) {
+        Saga saga = expect(event.orderId(), EventTypes.SHIPMENT_CANCELLATION_FAILED, CANCEL_SHIPMENT);
+        if (saga == null) {
+            return;
+        }
+        record(saga, "CANCEL_SHIPMENT", COMPENSATE, "FAILED", event.reason());
+        record(saga, "CANCELLATION_REJECTED", INFO, "DONE", event.reason());
+        saga.setState(COMPLETED);
+        saga.setDeadlineAt(null);
+        saga.setFailureReason(truncate("Cancellation rejected: " + event.reason()));
+    }
+
+    private void onInventoryRestocked(InventoryMessages.InventoryRestocked event) {
+        Saga saga = expect(event.orderId(), EventTypes.INVENTORY_RESTOCKED, CANCEL_RESTOCK);
+        if (saga == null) {
+            return;
+        }
+        record(saga, "CANCEL_RESTOCK", COMPENSATE, "DONE", null);
+        cancel(saga, saga.getFailureReason() != null ? saga.getFailureReason() : "Order cancelled");
+    }
+
+    private void cancelShipment(Saga saga) {
+        move(saga, CANCEL_SHIPMENT, props.getCompensationTimeout());
+        send(saga, Topics.SHIPPING_COMMANDS, EventTypes.CANCEL_SHIPMENT,
+                new ShippingMessages.CancelShipment(saga.getOrderId(), saga.getFailureReason()),
+                "CANCEL_SHIPMENT", COMPENSATE, 1);
+    }
+
+    private void cancelRefund(Saga saga) {
+        move(saga, CANCEL_REFUND, props.getCompensationTimeout());
+        send(saga, Topics.PAYMENT_COMMANDS, EventTypes.REFUND_PAYMENT,
+                new PaymentMessages.RefundPayment(saga.getOrderId(), saga.getFailureReason()),
+                "CANCEL_REFUND", COMPENSATE, 1);
+    }
+
+    private void restockInventory(Saga saga) {
+        move(saga, CANCEL_RESTOCK, props.getCompensationTimeout());
+        send(saga, Topics.INVENTORY_COMMANDS, EventTypes.RESTOCK_INVENTORY,
+                new InventoryMessages.RestockInventory(saga.getOrderId(), saga.getFailureReason()),
+                "CANCEL_RESTOCK", COMPENSATE, 1);
+    }
+
+    // ------------------------------------------------------------------ staff decisions on NEEDS_REVIEW
+
+    /** Staff fixed the carrier problem: start the shipment step again with a fresh set of attempts. */
+    @Transactional
+    public void retryShipment(UUID orderId) {
+        Saga saga = loadForReview(orderId, "SHIPMENT_FAILED");
+        saga.setResumeCount(saga.getResumeCount() + 1);
+        saga.setRetryCount(0);
+        saga.setReviewCode(null);
+        saga.setFailureReason(null);
+        record(saga, "MANUAL_RETRY_SHIPMENT", INFO, "DONE", null);
+        startShipmentAttempt(saga);
+    }
+
+    /**
+     * Staff gave up on shipping: the customer paid and nothing was shipped, so refund, restock and cancel
+     * (no parcel exists to cancel).
+     */
+    @Transactional
+    public void cancelAfterReview(UUID orderId) {
+        Saga saga = loadForReview(orderId, "SHIPMENT_FAILED");
+        saga.setReviewCode(null);
+        saga.setFailureReason("Cancelled by staff after the shipment could not be created");
+        record(saga, "MANUAL_CANCEL", INFO, "DONE", null);
+        cancelRefund(saga);
+    }
+
+    private Saga loadForReview(UUID orderId, String expectedCode) {
+        Saga saga = sagas.findForUpdateByOrderId(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Saga for order", orderId));
+        if (saga.getState() != NEEDS_REVIEW || !expectedCode.equals(saga.getReviewCode())) {
+            throw new BusinessException(ErrorCode.CONFLICT, "This action needs a saga waiting for review with code "
+                    + expectedCode + " (state " + saga.getState() + ", code " + saga.getReviewCode() + ")");
+        }
+        return saga;
     }
 
     // ------------------------------------------------------------------ building blocks
 
     private void startShipmentAttempt(Saga saga) {
         OrderCreated order = context(saga);
-        int attempt = saga.getRetryCount() + 1;
+        int attempt = saga.getResumeCount() * 100 + saga.getRetryCount() + 1;
         move(saga, SHIPMENT_CREATING, props.getShipmentTimeout());
         send(saga, Topics.SHIPPING_COMMANDS, EventTypes.CREATE_SHIPMENT,
                 new ShippingMessages.CreateShipment(saga.getOrderId(), saga.getUserId(),
@@ -326,7 +456,8 @@ public class SagaService {
     private void shipmentFailed(Saga saga, String reason) {
         record(saga, "CREATE_SHIPMENT", FORWARD, "FAILED", reason);
         if (saga.getRetryCount() >= props.getMaxShipmentRetries()) {
-            needsReview(saga, "Shipment failed after " + (saga.getRetryCount() + 1) + " attempts: " + reason);
+            needsReview(saga, "Shipment failed after " + (saga.getRetryCount() + 1) + " attempts: " + reason,
+                    "SHIPMENT_FAILED");
             return;
         }
         saga.setRetryCount(saga.getRetryCount() + 1);
@@ -363,8 +494,14 @@ public class SagaService {
     }
 
     private void needsReview(Saga saga, String reason) {
-        log.error("Saga {} (order {}) needs manual review: {}", saga.getId(), saga.getOrderId(), reason);
+        needsReview(saga, reason, "OTHER");
+    }
+
+    private void needsReview(Saga saga, String reason, String reviewCode) {
+        log.error("Saga {} (order {}) needs manual review [{}]: {}", saga.getId(), saga.getOrderId(), reviewCode,
+                reason);
         saga.setFailureReason(truncate(reason));
+        saga.setReviewCode(reviewCode);
         record(saga, "NEEDS_REVIEW", INFO, "FAILED", reason);
         move(saga, NEEDS_REVIEW, null);
     }

@@ -1,21 +1,15 @@
-Phase 4.3.2.1 change set (on top of Phase 4.3.1). Unzip over the repository root.
+Phase 4.3.2.2 change set (on top of Phase 4.3.2.1). Unzip over the repository root.
 MODIFIED files replace the previous version completely.
 
-MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/EventTypes.java
-MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/InventoryMessages.java
-MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/OrderMessages.java
-MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/ShippingMessages.java
-MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/entity/MovementType.java
-MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/entity/ReservationStatus.java
-MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/event/InventoryCommandHandler.java
-MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/service/InventoryService.java
-NEW       backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/event/InventoryRestockHandlerTest.java
-NEW       backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/service/InventoryRestockIT.java
-MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/carrier/CarrierClient.java
-MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/carrier/MockCarrierClient.java
-MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/entity/ShipmentStatus.java
-MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/event/ShippingCommandsListener.java
-MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/service/ShipmentService.java
-NEW       backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/carrier/MockCarrierCancelTest.java
-NEW       backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/service/ShipmentCancellationTest.java
+MODIFIED  backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/controller/SagaAdminController.java
+MODIFIED  backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/entity/Saga.java
+MODIFIED  backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/entity/SagaState.java
+MODIFIED  backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaService.java
+NEW       backend/orchestrator/order-orchestrator/src/main/resources/db/migration/V2__saga_review_and_resume.sql
+NEW       backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/service/SagaCancellationTest.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/controller/OrderCancellationController.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/dto/request/CancelOrderRequest.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/dto/response/CancellationResponse.java
+NEW       backend/services/order-service/src/main/java/com/company/ecommerce/order/service/OrderCancellationService.java
+NEW       backend/services/order-service/src/test/java/com/company/ecommerce/order/service/OrderCancellationServiceTest.java
 MODIFIED  docs/PHASE4-GUIDE.md
