@@ -27,3 +27,6 @@ node_modules/
 
 # Local service logs and PID files (scripts/run-all.sh)
 .logs/
+
+# Java JVM crash reports
+hs_err_pid*.log
