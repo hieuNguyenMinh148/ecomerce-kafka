@@ -1,9 +1,21 @@
-Phase 4.3.2.3 change set (on top of Phase 4.3.2.2). Unzip over the repository root.
+Phase 5.1 change set (on top of Phase 4.3.2.3). Unzip over the repository root.
 MODIFIED files replace the previous version completely.
 
-MODIFIED  .gitignore
-MODIFIED  README.md
-MODIFIED  docs/PHASE4-GUIDE.md
-NEW       scripts/run-all.sh
-NEW       scripts/smoke-phase4.sh
-NEW       scripts/stop-all.sh
+NEW       backend/api-gateway/Dockerfile
+NEW       backend/api-gateway/pom.xml
+NEW       backend/api-gateway/src/main/java/com/company/ecommerce/gateway/GatewayApplication.java
+NEW       backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/GatewayProperties.java
+NEW       backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/GatewaySecurityConfig.java
+NEW       backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/RateLimitConfig.java
+NEW       backend/api-gateway/src/main/java/com/company/ecommerce/gateway/filter/CorrelationIdGlobalFilter.java
+NEW       backend/api-gateway/src/main/java/com/company/ecommerce/gateway/filter/RevokedTokenWebFilter.java
+NEW       backend/api-gateway/src/main/resources/application-prod.yml
+NEW       backend/api-gateway/src/main/resources/application.yml
+NEW       backend/api-gateway/src/test/java/com/company/ecommerce/gateway/GatewayIT.java
+NEW       backend/api-gateway/src/test/java/com/company/ecommerce/gateway/config/RateLimitConfigTest.java
+NEW       backend/api-gateway/src/test/java/com/company/ecommerce/gateway/filter/CorrelationIdGlobalFilterTest.java
+NEW       backend/api-gateway/src/test/java/com/company/ecommerce/gateway/filter/RevokedTokenWebFilterTest.java
+MODIFIED  backend/pom.xml
+NEW       docs/PHASE5-GUIDE.md
+MODIFIED  scripts/run-all.sh
+NEW       scripts/smoke-gateway.sh

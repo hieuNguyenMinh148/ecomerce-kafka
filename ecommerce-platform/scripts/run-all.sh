@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts all services in the background (logs in .logs/, one file per service) and waits until they are healthy.
+# Starts the gateway and all services in the background (logs in .logs/, one file per service) and waits until they are healthy.
 # Prerequisites: scripts/dev-up.sh (infrastructure) and "mvn -f backend/pom.xml -DskipTests install" (once).
 #   ./scripts/run-all.sh        start
 #   ./scripts/stop-all.sh       stop
@@ -35,6 +35,7 @@ mkdir -p "$ROOT/.logs"
 
 # module path : name : port
 SERVICES=(
+  "api-gateway:api-gateway:8080"
   "services/user-service:user-service:8081"
   "services/product-service:product-service:8082"
   "services/inventory-service:inventory-service:8083"
@@ -59,7 +60,7 @@ for entry in "${SERVICES[@]}"; do
 done
 
 echo "waiting for the services to become healthy (up to 3 minutes)..."
-deadline=$((SECONDS + 60))
+deadline=$((SECONDS + 180))
 for entry in "${SERVICES[@]}"; do
   IFS=: read -r module name port <<<"$entry"
   until curl -fsS "http://localhost:$port/actuator/health" >/dev/null 2>&1; do
