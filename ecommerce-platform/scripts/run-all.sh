@@ -9,6 +9,30 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/scripts/dev-env.sh"
 mkdir -p "$ROOT/.logs"
 
+#Nhóm 1 – User service & Product development
+#- user-service
+#- product-service
+#- inventory-service
+#Nhóm 2 – Cart & Order
+#- user-service
+#- product-service
+#- inventory-service
+#- cart-service
+#- order-service
+#Nhóm 3 – Payment & Shipment
+#- user-service
+#- product-service
+#- inventory-service
+#- order-service
+#- payment-service
+#- shipping-service
+#Nhóm 4 – E2E test & Integration tst
+#Chỉ chạy khi cần
+#- Cả 9 service
+#- PostgreSQL
+#- Kafka
+#- Redis
+
 # module path : name : port
 SERVICES=(
   "services/user-service:user-service:8081"
@@ -35,7 +59,7 @@ for entry in "${SERVICES[@]}"; do
 done
 
 echo "waiting for the services to become healthy (up to 3 minutes)..."
-deadline=$((SECONDS + 180))
+deadline=$((SECONDS + 60))
 for entry in "${SERVICES[@]}"; do
   IFS=: read -r module name port <<<"$entry"
   until curl -fsS "http://localhost:$port/actuator/health" >/dev/null 2>&1; do
