@@ -57,6 +57,7 @@ public class InventoryCommandHandler {
             case EventTypes.RESERVE_INVENTORY -> reserve(command);
             case EventTypes.CONFIRM_INVENTORY -> confirm(command);
             case EventTypes.RELEASE_INVENTORY -> release(command);
+            case EventTypes.RESTOCK_INVENTORY -> restock(command);
             default -> log.debug("Ignoring command type {}", command.eventType());
         }
     }
@@ -118,6 +119,19 @@ public class InventoryCommandHandler {
             inventory.release(request.orderId());
             events.reply(EventTypes.INVENTORY_RELEASED, request.orderId(),
                     new InventoryMessages.InventoryReleased(request.orderId()), command);
+        });
+    }
+
+    /** Restocking is idempotent and always answers "restocked", even when there was nothing to put back. */
+    private void restock(EventEnvelope<?> command) {
+        InventoryMessages.RestockInventory request = command.payloadAs(InventoryMessages.RestockInventory.class);
+        tx.executeWithoutResult(status -> {
+            if (!inbox.markProcessed(CONSUMER, command.eventId())) {
+                return;
+            }
+            inventory.restock(request.orderId());
+            events.reply(EventTypes.INVENTORY_RESTOCKED, request.orderId(),
+                    new InventoryMessages.InventoryRestocked(request.orderId()), command);
         });
     }
 }

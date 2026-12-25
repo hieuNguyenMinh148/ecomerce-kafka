@@ -1,36 +1,21 @@
-Phase 4.3.1 change set (on top of Phase 4.2.2). Unzip over the repository root.
+Phase 4.3.2.1 change set (on top of Phase 4.3.1). Unzip over the repository root.
 MODIFIED files replace the previous version completely.
 
-NEW       backend/services/notification-service/Dockerfile
-NEW       backend/services/notification-service/pom.xml
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/NotificationApplication.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/config/NotificationConfig.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/config/NotificationProperties.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/controller/NotificationAdminController.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/controller/NotificationController.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/dto/response/AdminNotificationResponse.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/dto/response/NotificationResponse.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/email/EmailMessage.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/email/EmailSender.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/email/EmailTemplates.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/email/LoggingEmailSender.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/email/SmtpEmailSender.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/entity/Notification.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/entity/NotificationStatus.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/entity/NotificationType.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/entity/OrderUser.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/entity/Recipient.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/event/NotificationEventsListener.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/repository/NotificationRepository.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/repository/OrderUserRepository.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/repository/RecipientRepository.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/service/NotificationQueryService.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/service/NotificationRetryJob.java
-NEW       backend/services/notification-service/src/main/java/com/company/ecommerce/notification/service/NotificationService.java
-NEW       backend/services/notification-service/src/main/resources/application-prod.yml
-NEW       backend/services/notification-service/src/main/resources/application.yml
-NEW       backend/services/notification-service/src/main/resources/db/migration/V1__notification_schema.sql
-NEW       backend/services/notification-service/src/test/java/com/company/ecommerce/notification/email/EmailTemplatesTest.java
-NEW       backend/services/notification-service/src/test/java/com/company/ecommerce/notification/service/NotificationServiceTest.java
-MODIFIED  backend/services/pom.xml
+MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/EventTypes.java
+MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/InventoryMessages.java
+MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/OrderMessages.java
+MODIFIED  backend/common/common-events/src/main/java/com/company/ecommerce/common/events/payload/ShippingMessages.java
+MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/entity/MovementType.java
+MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/entity/ReservationStatus.java
+MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/event/InventoryCommandHandler.java
+MODIFIED  backend/services/inventory-service/src/main/java/com/company/ecommerce/inventory/service/InventoryService.java
+NEW       backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/event/InventoryRestockHandlerTest.java
+NEW       backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/service/InventoryRestockIT.java
+MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/carrier/CarrierClient.java
+MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/carrier/MockCarrierClient.java
+MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/entity/ShipmentStatus.java
+MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/event/ShippingCommandsListener.java
+MODIFIED  backend/services/shipping-service/src/main/java/com/company/ecommerce/shipping/service/ShipmentService.java
+NEW       backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/carrier/MockCarrierCancelTest.java
+NEW       backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/service/ShipmentCancellationTest.java
 MODIFIED  docs/PHASE4-GUIDE.md

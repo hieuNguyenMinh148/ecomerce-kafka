@@ -26,6 +26,14 @@ public final class ShippingMessages {
     public record ShipmentFailed(UUID orderId, String reason) {
     }
 
+    /** The parcel was cancelled before the carrier picked it up (or there was nothing to cancel). */
+    public record ShipmentCancelled(UUID orderId) {
+    }
+
+    /** The parcel can no longer be stopped, for example it is already with the carrier. */
+    public record ShipmentCancellationFailed(UUID orderId, String reason) {
+    }
+
     /** Every tracking step (picked up, in transit, ...). {@code status} is the ShipmentStatus name. */
     public record ShipmentStatusChanged(UUID orderId, UUID shipmentId, String trackingNumber, String status,
                                         String description) {

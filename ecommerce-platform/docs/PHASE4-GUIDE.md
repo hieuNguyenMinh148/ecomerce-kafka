@@ -8,7 +8,9 @@ Phase 4 được chia thành các lát nhỏ để luôn có file giao sớm. M�
 | **4.2.1** | **payment-service**: adapter provider (mock), webhook có chữ ký, hoàn tiền, khôi phục payment bị kẹt, API admin | **Đã viết, chưa compile** |
 | **4.2.2** | **shipping-service**: phí theo tỉnh, tạo vận đơn, theo dõi; order-service lấy phí thật và cập nhật trạng thái theo vận đơn | **Đã viết, chưa compile** |
 | **4.3.1** | **notification-service**: e-mail cho đăng ký, đặt lại mật khẩu, đơn hàng, thanh toán, vận chuyển; lịch sử thông báo | **Đã viết, chưa compile** |
-| 4.3.2 | Hủy đơn (saga hủy), admin đổi trạng thái đơn, xử lý saga `NEEDS_REVIEW`, smoke test end-to-end | Chưa làm |
+| **4.3.2.1** | **Nền cho hủy đơn đã xác nhận**: `RestockInventory` (trả hàng về kho) và `CancelShipment` (hủy vận đơn trước khi lấy hàng) ở inventory-service và shipping-service | **Đã viết, chưa compile** |
+| 4.3.2.2 | orchestrator: saga hủy đơn và xử lý `NEEDS_REVIEW`; order-service: API hủy đơn | Chưa làm |
+| 4.3.2.3 | Smoke test end-to-end toàn bộ saga | Chưa làm |
 
 ## Trạng thái kiểm chứng
 
@@ -294,3 +296,56 @@ source scripts/dev-env.sh && ./scripts/run-service.sh notification-service
 ```
 Đăng ký một tài khoản mới (hoặc quên mật khẩu) rồi xem log của notification-service: sẽ có dòng `E-MAIL to=... subject=...`.
 Unit test: `NotificationServiceTest` (13 kịch bản: từng loại event, chủ đơn chưa biết thì thử lại, người nhận không rõ, gửi lỗi rồi gửi lại, tranh chấp giữa các instance, event trùng, bí mật không lưu) và `EmailTemplatesTest`.
+
+
+---
+
+# Lát 4.3.2.1: nền cho việc hủy đơn đã xác nhận
+
+Hủy một đơn **đã xác nhận** là một saga đi ngược: hoàn tiền, hủy vận đơn, trả hàng về kho, rồi đánh dấu đơn đã hủy.
+Lát này làm hai năng lực mà saga hủy (4.3.2.2) cần ở các service tham gia. Chưa có API hay saga gọi tới chúng, nên chưa quan sát được từ bên ngoài ngoài unit test và integration test.
+
+## File sửa so với 4.3.1
+
+| File | Thay đổi |
+|---|---|
+| `common-events/.../EventTypes.java` | Thêm `ORDER_CANCELLATION_REQUESTED`, `RESTOCK_INVENTORY`, `INVENTORY_RESTOCKED`, `SHIPMENT_CANCELLED`, `SHIPMENT_CANCELLATION_FAILED` |
+| `common-events/.../InventoryMessages.java` | Thêm `RestockInventory`, `InventoryRestocked` |
+| `common-events/.../ShippingMessages.java` | Thêm `ShipmentCancelled`, `ShipmentCancellationFailed` |
+| `common-events/.../OrderMessages.java` | Thêm `OrderCancellationRequested` |
+| `inventory-service/.../ReservationStatus.java`, `MovementType.java` | Thêm `RESTOCKED`, `RESTOCK` |
+| `inventory-service/.../InventoryService.java` | Thêm `restock(orderId)` |
+| `inventory-service/.../InventoryCommandHandler.java` | Xử lý `RestockInventory` |
+| `shipping-service/.../ShipmentStatus.java` | Thêm `CANCELLED` (chỉ saga đặt được, API admin không chuyển tới) |
+| `shipping-service/.../CarrierClient.java`, `MockCarrierClient.java` | Thêm `cancel(trackingNumber)`; mock: địa chỉ chứa `[nocancel]` thì hãng từ chối hủy |
+| `shipping-service/.../ShipmentService.java` | Thêm `handleCancelShipment` |
+| `shipping-service/.../ShippingCommandsListener.java` | Nhận thêm `CancelShipment` |
+
+## Quy tắc trả hàng về kho (`RestockInventory`)
+
+| Reservation của đơn | Hành động |
+|---|---|
+| `CONFIRMED` (đã trừ kho thật) | Cộng lại vào `available`, đánh dấu `RESTOCKED`, ghi `stock_movements` kiểu `RESTOCK` |
+| `RESERVED` (chưa xác nhận) | Giải phóng như `ReleaseInventory` |
+| `RELEASED`, `EXPIRED`, `RESTOCKED`, hoặc đơn không có reservation | Không làm gì |
+
+Chạy lại bao nhiêu lần cũng cộng đúng một lần, và luôn trả `InventoryRestocked` (kể cả khi không có gì để trả) để saga không bị kẹt.
+
+## Quy tắc hủy vận đơn (`CancelShipment`)
+
+| Vận đơn của đơn | Hành động | Trả lời |
+|---|---|---|
+| không có, hoặc đã `CANCELLED` | không làm gì | `ShipmentCancelled` |
+| `CREATED` (hãng chưa lấy hàng) | hủy ở hãng rồi đánh dấu `CANCELLED` | `ShipmentCancelled` |
+| `PICKED_UP` trở đi | không hủy được | `ShipmentCancellationFailed` (saga sẽ chuyển người xử lý) |
+| hãng từ chối hủy | giữ nguyên | `ShipmentCancellationFailed` |
+
+Nếu nhân viên đổi trạng thái vận đơn đúng lúc đang gọi hãng, kết quả được báo thất bại thay vì báo sai là đã hủy.
+
+## Kiểm tra
+
+```bash
+mvn -f backend/pom.xml -DskipTests install && mvn -f backend/pom.xml test
+./scripts/verify.sh --with-it      # cần Docker: InventoryRestockIT chạy trên PostgreSQL thật
+```
+Test mới: `InventoryRestockHandlerTest`, `InventoryRestockIT` (3 kịch bản), `ShipmentCancellationTest` (7 kịch bản), `MockCarrierCancelTest`.

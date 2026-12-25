@@ -15,7 +15,7 @@ import org.springframework.kafka.retrytopic.TopicSuffixingStrategy;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Component;
 
-/** Reads CreateShipment from the saga. (CancelShipment arrives with the cancellation saga in Phase 4.3.) */
+/** Reads CreateShipment and CancelShipment from the saga. */
 @Component
 public class ShippingCommandsListener {
 
@@ -32,8 +32,10 @@ public class ShippingCommandsListener {
     public void onCommand(ConsumerRecord<String, String> record) {
         EventEnvelope<JsonNode> command = EventJson.read(record.value());
         try (CorrelationContext.Scope ignored = CorrelationContext.open(command.correlationId())) {
-            if (EventTypes.CREATE_SHIPMENT.equals(command.eventType())) {
-                shipmentService.handleCreateShipment(command);
+            switch (command.eventType()) {
+                case EventTypes.CREATE_SHIPMENT -> shipmentService.handleCreateShipment(command);
+                case EventTypes.CANCEL_SHIPMENT -> shipmentService.handleCancelShipment(command);
+                default -> { /* not a shipping command */ }
             }
         }
     }

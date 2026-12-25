@@ -25,4 +25,8 @@ public final class OrderMessages {
 
     public record OrderDelivered(UUID orderId, UUID userId) {
     }
+
+    /** A customer or staff member asked to cancel a confirmed order; the saga decides what must be undone. */
+    public record OrderCancellationRequested(UUID orderId, UUID userId, String reason, String requestedBy) {
+    }
 }

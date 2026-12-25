@@ -6,5 +6,6 @@ public enum MovementType {
     RESERVE,
     RELEASE,
     CONFIRM,
-    EXPIRE
+    EXPIRE,
+    RESTOCK
 }

@@ -125,6 +125,61 @@ public class ShipmentService {
         });
     }
 
+    /**
+     * Cancels the parcel of a cancelled order. Possible only before the carrier picks it up; later it answers
+     * ShipmentCancellationFailed and the saga asks a human. No shipment, or one already cancelled, counts as done.
+     */
+    public void handleCancelShipment(EventEnvelope<?> command) {
+        ShippingMessages.CancelShipment request = command.payloadAs(ShippingMessages.CancelShipment.class);
+        UUID orderId = request.orderId();
+
+        Boolean firstDelivery = tx.execute(status -> inbox.markProcessed(CONSUMER, command.eventId()));
+        if (!Boolean.TRUE.equals(firstDelivery)) {
+            return;
+        }
+        Shipment shipment = tx.execute(status -> shipments.findByOrderId(orderId).orElse(null));
+        if (shipment == null || shipment.getStatus() == ShipmentStatus.CANCELLED) {
+            tx.executeWithoutResult(status -> events.reply(EventTypes.SHIPMENT_CANCELLED, orderId,
+                    new ShippingMessages.ShipmentCancelled(orderId), command));
+            return;
+        }
+        if (shipment.getStatus() != ShipmentStatus.CREATED) {
+            cancellationFailed(orderId, command,
+                    "Shipment is already " + shipment.getStatus() + " and cannot be cancelled");
+            return;
+        }
+        try {
+            carrier.cancel(shipment.getTrackingNumber());
+        } catch (CarrierException e) {
+            log.warn("Carrier refused to cancel shipment of order {}: {}", orderId, e.getMessage());
+            cancellationFailed(orderId, command, e.getMessage());
+            return;
+        }
+
+        UUID shipmentId = shipment.getId();
+        tx.executeWithoutResult(status -> {
+            Shipment current = shipments.findById(shipmentId).orElseThrow();
+            if (current.getStatus() != ShipmentStatus.CREATED) {
+                // Staff moved the parcel while we were talking to the carrier: report it instead of lying.
+                events.reply(EventTypes.SHIPMENT_CANCELLATION_FAILED, orderId,
+                        new ShippingMessages.ShipmentCancellationFailed(orderId,
+                                "Shipment moved to " + current.getStatus() + " while cancelling"), command);
+                return;
+            }
+            current.setStatus(ShipmentStatus.CANCELLED);
+            track(current, ShipmentStatus.CANCELLED,
+                    request.reason() == null ? "Shipment cancelled" : "Shipment cancelled: " + request.reason(),
+                    null, "saga");
+            events.reply(EventTypes.SHIPMENT_CANCELLED, orderId,
+                    new ShippingMessages.ShipmentCancelled(orderId), command);
+        });
+    }
+
+    private void cancellationFailed(UUID orderId, EventEnvelope<?> command, String reason) {
+        tx.executeWithoutResult(status -> events.reply(EventTypes.SHIPMENT_CANCELLATION_FAILED, orderId,
+                new ShippingMessages.ShipmentCancellationFailed(orderId, reason), command));
+    }
+
     /** Books with the carrier. A refusal is answered with ShipmentFailed and reported as {@code null}. */
     private Booking book(ShippingMessages.CreateShipment request, EventEnvelope<?> command, int itemCount) {
         OrderCreated.ShippingAddress address = request.address();

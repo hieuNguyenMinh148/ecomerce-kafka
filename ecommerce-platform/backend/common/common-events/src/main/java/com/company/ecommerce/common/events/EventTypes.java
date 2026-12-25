@@ -24,6 +24,7 @@ public final class EventTypes {
     public static final String ORDER_CONFIRMED = "OrderConfirmed";
     public static final String ORDER_CANCELLED = "OrderCancelled";
     public static final String ORDER_DELIVERED = "OrderDelivered";
+    public static final String ORDER_CANCELLATION_REQUESTED = "OrderCancellationRequested";
 
     // order.commands
     public static final String MARK_ORDER_CONFIRMED = "MarkOrderConfirmed";
@@ -33,6 +34,7 @@ public final class EventTypes {
     public static final String RESERVE_INVENTORY = "ReserveInventory";
     public static final String CONFIRM_INVENTORY = "ConfirmInventory";
     public static final String RELEASE_INVENTORY = "ReleaseInventory";
+    public static final String RESTOCK_INVENTORY = "RestockInventory";
 
     // inventory.events
     public static final String INVENTORY_RESERVED = "InventoryReserved";
@@ -40,6 +42,7 @@ public final class EventTypes {
     public static final String INVENTORY_CONFIRMED = "InventoryConfirmed";
     public static final String INVENTORY_CONFIRMATION_FAILED = "InventoryConfirmationFailed";
     public static final String INVENTORY_RELEASED = "InventoryReleased";
+    public static final String INVENTORY_RESTOCKED = "InventoryRestocked";
 
     // payment.commands
     public static final String REQUEST_PAYMENT = "RequestPayment";
@@ -58,6 +61,8 @@ public final class EventTypes {
     // shipping.events
     public static final String SHIPMENT_CREATED = "ShipmentCreated";
     public static final String SHIPMENT_FAILED = "ShipmentFailed";
+    public static final String SHIPMENT_CANCELLED = "ShipmentCancelled";
+    public static final String SHIPMENT_CANCELLATION_FAILED = "ShipmentCancellationFailed";
     public static final String SHIPMENT_STATUS_CHANGED = "ShipmentStatusChanged";
     public static final String SHIPMENT_DELIVERED = "ShipmentDelivered";
 }

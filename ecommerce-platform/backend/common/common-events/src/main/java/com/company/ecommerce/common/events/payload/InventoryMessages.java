@@ -22,6 +22,10 @@ public final class InventoryMessages {
     public record ReleaseInventory(UUID orderId, String reason) {
     }
 
+    /** Puts the goods of a cancelled, already confirmed order back on the shelf. */
+    public record RestockInventory(UUID orderId, String reason) {
+    }
+
     // events
     public record InventoryReserved(UUID orderId) {
     }
@@ -36,5 +40,8 @@ public final class InventoryMessages {
     }
 
     public record InventoryReleased(UUID orderId) {
+    }
+
+    public record InventoryRestocked(UUID orderId) {
     }
 }

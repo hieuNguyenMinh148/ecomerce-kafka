@@ -9,9 +9,11 @@ public enum ShipmentStatus {
     OUT_FOR_DELIVERY,
     DELIVERED,
     DELIVERY_FAILED,
-    RETURNED;
+    RETURNED,
+    /** Stopped before pickup because the order was cancelled. Set only by the cancellation saga. */
+    CANCELLED;
 
-    /** Allowed next steps. DELIVERED and RETURNED are final. */
+    /** Allowed next steps by staff. DELIVERED, RETURNED and CANCELLED are final. */
     public Set<ShipmentStatus> allowedNext() {
         return switch (this) {
             case CREATED -> Set.of(PICKED_UP);
@@ -19,7 +21,7 @@ public enum ShipmentStatus {
             case IN_TRANSIT -> Set.of(OUT_FOR_DELIVERY, DELIVERY_FAILED);
             case OUT_FOR_DELIVERY -> Set.of(DELIVERED, DELIVERY_FAILED);
             case DELIVERY_FAILED -> Set.of(OUT_FOR_DELIVERY, RETURNED);
-            case DELIVERED, RETURNED -> Set.of();
+            case DELIVERED, RETURNED, CANCELLED -> Set.of();
         };
     }
 

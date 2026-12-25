@@ -132,6 +132,31 @@ public class InventoryService {
         }
     }
 
+    /**
+     * Puts the goods of a cancelled order back on the shelf. A confirmed reservation was already deducted, so its
+     * quantity is added back to available stock; a reservation that was never confirmed is simply released.
+     * Idempotent: reservations that are already restocked, released or expired are left alone.
+     */
+    @Transactional
+    public void restock(UUID orderId) {
+        for (Reservation reservation : reservations.findByOrderIdOrderByProductId(orderId)) {
+            switch (reservation.getStatus()) {
+                case CONFIRMED -> {
+                    if (stocks.adjust(reservation.getProductId(), reservation.getQuantity()) == 0) {
+                        throw new IllegalStateException("Stock row missing for " + reservation.getProductId());
+                    }
+                    reservation.setStatus(ReservationStatus.RESTOCKED);
+                    record(reservation.getProductId(), MovementType.RESTOCK, reservation.getQuantity(), 0,
+                            orderId.toString(), "Order cancelled", "saga");
+                }
+                case RESERVED -> giveBack(reservation, ReservationStatus.RELEASED, MovementType.RELEASE);
+                default -> {
+                    // already restocked, released or expired: nothing to do
+                }
+            }
+        }
+    }
+
     /** Releases reservations whose payment never arrived. Called periodically by the expiry job. */
     @Transactional
     public int expireOverdue() {
