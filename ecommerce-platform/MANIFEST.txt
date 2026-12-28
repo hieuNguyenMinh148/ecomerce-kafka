@@ -1,5 +1,7 @@
-Phase 5.2.2 - Resilience4j cho order -> shipping-service (ap dung sau 5.2.1)
+Phase 5.2.3 - Circuit breaker va fallback o api-gateway
 
-MODIFIED backend/services/order-service/src/main/java/com/company/ecommerce/order/service/RestShippingFeeCalculator.java
-MODIFIED backend/services/order-service/src/main/resources/application.yml
-NEW      backend/services/order-service/src/test/java/com/company/ecommerce/order/service/RestShippingFeeCalculatorTest.java
+MODIFIED backend/api-gateway/pom.xml
+NEW      backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/GatewayCircuitBreakerConfig.java
+NEW      backend/api-gateway/src/main/java/com/company/ecommerce/gateway/fallback/FallbackController.java
+MODIFIED backend/api-gateway/src/main/resources/application.yml
+MODIFIED backend/api-gateway/src/test/java/com/company/ecommerce/gateway/GatewayIT.java

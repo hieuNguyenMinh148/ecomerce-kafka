@@ -45,6 +45,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 10
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@ipKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: user-service
+                    fallbackUri: forward:/__fallback
             - id: product-service
               uri: ${PRODUCT_SERVICE_URL:http://localhost:8082}
               predicates:
@@ -56,6 +60,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 60
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@ipKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: product-service
+                    fallbackUri: forward:/__fallback
             - id: inventory-service
               uri: ${INVENTORY_SERVICE_URL:http://localhost:8083}
               predicates:
@@ -67,6 +75,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 60
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@ipKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: inventory-service
+                    fallbackUri: forward:/__fallback
             - id: cart-service
               uri: ${CART_SERVICE_URL:http://localhost:8084}
               predicates:
@@ -78,6 +90,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 40
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: cart-service
+                    fallbackUri: forward:/__fallback
             - id: order-service
               uri: ${ORDER_SERVICE_URL:http://localhost:8085}
               predicates:
@@ -89,6 +105,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 40
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: order-service
+                    fallbackUri: forward:/__fallback
             - id: payment-service
               uri: ${PAYMENT_SERVICE_URL:http://localhost:8086}
               predicates:
@@ -100,6 +120,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 40
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: payment-service
+                    fallbackUri: forward:/__fallback
             - id: shipping-service
               uri: ${SHIPPING_SERVICE_URL:http://localhost:8087}
               predicates:
@@ -111,6 +135,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 60
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@ipKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: shipping-service
+                    fallbackUri: forward:/__fallback
             - id: notification-service
               uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8088}
               predicates:
@@ -122,6 +150,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 40
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: notification-service
+                    fallbackUri: forward:/__fallback
             - id: order-orchestrator
               uri: ${ORCHESTRATOR_URL:http://localhost:8089}
               predicates:
@@ -133,6 +165,10 @@ spring:
                     redis-rate-limiter.burstCapacity: 40
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: order-orchestrator
+                    fallbackUri: forward:/__fallback
 
 app:
   environment: ${APP_ENV:local}

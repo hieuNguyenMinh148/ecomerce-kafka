@@ -96,6 +96,16 @@ class GatewayIT {
     }
 
     @Test
+    void anUnreachableServiceIsAnsweredWithTheFallback() {
+        client.get().uri("/api/products").exchange()
+                .expectStatus().isEqualTo(503)
+                .expectHeader().valueEquals("Retry-After", "10")
+                .expectBody()
+                .jsonPath("$.code").isEqualTo("SERVICE_UNAVAILABLE")
+                .jsonPath("$.path").isEqualTo("/api/products");
+    }
+
+    @Test
     void actuatorEndpointsAreNotExposed() {
         client.get().uri("/actuator/prometheus").exchange().expectStatus().isUnauthorized();
         client.mutateWith(mockJwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
