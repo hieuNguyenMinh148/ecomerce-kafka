@@ -1,0 +1,5 @@
+# Production overrides. REDIS_PASSWORD comes from AWS Secrets Manager; the gateway sits behind the ALB.
+server:
+  forward-headers-strategy: framework
+app:
+  environment: prod
