@@ -1,7 +1,4 @@
-Phase 5.2.3 - Circuit breaker va fallback o api-gateway
+Phase 5.2.4 - Bat observation/tracing cho Kafka
 
-MODIFIED backend/api-gateway/pom.xml
-NEW      backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/GatewayCircuitBreakerConfig.java
-NEW      backend/api-gateway/src/main/java/com/company/ecommerce/gateway/fallback/FallbackController.java
-MODIFIED backend/api-gateway/src/main/resources/application.yml
-MODIFIED backend/api-gateway/src/test/java/com/company/ecommerce/gateway/GatewayIT.java
+MODIFIED backend/common/common-observability/src/main/resources/observability-defaults.yml
+NEW      backend/common/common-observability/src/test/java/com/company/ecommerce/common/observability/ObservabilityDefaultsTest.java

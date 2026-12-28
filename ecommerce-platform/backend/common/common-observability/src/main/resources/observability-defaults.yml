@@ -23,6 +23,14 @@ logging:
   pattern:
     correlation: "[${spring.application.name:-},%X{traceId:-},%X{spanId:-},%X{correlationId:-}] "
 
+# Kafka spans and timers, with the W3C trace context carried in record headers. Ignored without Spring Kafka.
+spring:
+  kafka:
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
+
 ---
 # Structured (JSON) logs for deployed environments.
 spring:
