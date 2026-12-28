@@ -39,12 +39,12 @@ SERVICES=(
   "services/user-service:user-service:8081"
   "services/product-service:product-service:8082"
   "services/inventory-service:inventory-service:8083"
-  "services/cart-service:cart-service:8084"
-  "services/order-service:order-service:8085"
-  "services/payment-service:payment-service:8086"
-  "services/shipping-service:shipping-service:8087"
-  "services/notification-service:notification-service:8088"
-  "orchestrator/order-orchestrator:order-orchestrator:8089"
+#  "services/cart-service:cart-service:8084"
+#  "services/order-service:order-service:8085"
+#  "services/payment-service:payment-service:8086"
+#  "services/shipping-service:shipping-service:8087"
+#  "services/notification-service:notification-service:8088"
+#  "orchestrator/order-orchestrator:order-orchestrator:8089"
 )
 
 for entry in "${SERVICES[@]}"; do

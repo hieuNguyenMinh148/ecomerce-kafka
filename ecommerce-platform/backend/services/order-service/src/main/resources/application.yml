@@ -11,8 +11,8 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 30s
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/kafka_order}
-    username: ${DB_USERNAME:postgres}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/order_db}
+    username: ${DB_USERNAME:order_svc}
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
@@ -44,7 +44,7 @@ spring:
   http:
     client:
       connect-timeout: 2s
-      read-timeout: 5s
+      read-timeout: 3s
 
 app:
   environment: ${APP_ENV:local}
@@ -57,3 +57,56 @@ app:
     # remote = ask shipping-service for the fee (default); flat = fixed fee below (no shipping-service needed).
     shipping-fee-mode: ${ORDER_SHIPPING_FEE_MODE:remote}
     flat-shipping-fee: 0
+
+# Synchronous calls to other services. Attempts are bounded so that the total wait stays below the gateway timeout.
+resilience4j:
+  circuitbreaker:
+    instances:
+      product-service:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+      shipping-service:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  retry:
+    instances:
+      product-service:
+        max-attempts: 2
+        wait-duration: 200ms
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+      shipping-service:
+        max-attempts: 2
+        wait-duration: 200ms
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+  bulkhead:
+    instances:
+      product-service:
+        max-concurrent-calls: 25
+        max-wait-duration: 0
+      shipping-service:
+        max-concurrent-calls: 25
+        max-wait-duration: 0
