@@ -1,11 +1,6 @@
-Phase 5.3.1 - Guard test phan quyen admin va ra soat
+Phase 5.3.2.3 - Test phan quyen product, inventory, notification
 
-NEW      backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/AdminEndpointAuthorizationTest.java
-NEW      backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/AdminEndpointAuthorizationTest.java
-NEW      backend/services/notification-service/src/test/java/com/company/ecommerce/notification/AdminEndpointAuthorizationTest.java
-NEW      backend/services/order-service/src/test/java/com/company/ecommerce/order/AdminEndpointAuthorizationTest.java
-NEW      backend/services/payment-service/src/test/java/com/company/ecommerce/payment/AdminEndpointAuthorizationTest.java
-NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/AdminEndpointAuthorizationTest.java
-NEW      backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/AdminEndpointAuthorizationTest.java
-NEW      backend/services/user-service/src/test/java/com/company/ecommerce/user/AdminEndpointAuthorizationTest.java
-NEW      docs/security/PHASE5.3-REVIEW.md
+NEW      backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/controller/InventoryAdminSecurityTest.java
+NEW      backend/services/notification-service/src/test/java/com/company/ecommerce/notification/controller/NotificationAdminSecurityTest.java
+NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/controller/CategoryAdminSecurityTest.java
+NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/controller/ProductAdminSecurityTest.java

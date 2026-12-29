@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -107,7 +108,7 @@ class CartServiceTest {
         when(carts.lineCount(userId)).thenReturn(3);
 
         assertThatThrownBy(() -> service.addItem(userId, productId, 1)).isInstanceOf(BusinessException.class);
-        verify(carts, never()).setQuantity(userId, productId, anyInt());
+        verify(carts, never()).setQuantity(any(), any(), anyInt());
     }
 
     @Test

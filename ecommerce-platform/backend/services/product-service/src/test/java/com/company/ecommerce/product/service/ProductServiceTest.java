@@ -80,8 +80,18 @@ class ProductServiceTest {
 
         ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
         verify(products).saveAndFlush(captor.capture());
-        assertThat(captor.getValue().getStatus()).isEqualTo(ProductStatus.DRAFT);
+        assertThat(captor.getValue().getStatus()).isEqualTo(ProductStatus.ACTIVE);
         verify(events).publish(eq(EventTypes.PRODUCT_CREATED), any(Product.class));
+    }
+
+    @Test
+    void createWithoutStatusStartsAsDraft() {
+        service.create(new ProductRequest("SKU-2", "Name", "desc", new BigDecimal("100"), "VND", null,
+                null, List.of()));
+
+        ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
+        verify(products).saveAndFlush(captor.capture());
+        assertThat(captor.getValue().getStatus()).isEqualTo(ProductStatus.DRAFT);
     }
 
     @Test

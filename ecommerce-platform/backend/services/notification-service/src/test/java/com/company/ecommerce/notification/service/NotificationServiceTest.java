@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.mockito.Mockito.times;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -252,10 +253,10 @@ class NotificationServiceTest {
 
         when(notifications.findRetryable(anyInt(), any(Instant.class), any())).thenReturn(List.of(stored));
         when(notifications.claim(any(UUID.class), any(Instant.class))).thenReturn(0);
-        doNothing().when(sender).send(any());
 
         service.retryDue();
 
+        verify(sender, times(1)).send(any()); // only the first, failed attempt
         assertThat(stored.getAttempts()).isEqualTo(1);
     }
 }
