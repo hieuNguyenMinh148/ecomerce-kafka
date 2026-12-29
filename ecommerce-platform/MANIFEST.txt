@@ -1,9 +1,3 @@
-Phase 6.1.2 - Contract test API HTTP
+Phase 6.2.1 - Test restart giua saga
 
-NEW      backend/contracts/http/product-batch.json
-NEW      backend/contracts/http/shipping-quote.json
-NEW      backend/services/cart-service/src/test/java/com/company/ecommerce/cart/client/ProductApiContractTest.java
-NEW      backend/services/order-service/src/test/java/com/company/ecommerce/order/client/ProductApiContractTest.java
-NEW      backend/services/order-service/src/test/java/com/company/ecommerce/order/service/ShippingApiContractTest.java
-NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/ProductApiContractTest.java
-NEW      backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/ShippingApiContractTest.java
+NEW      backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/SagaRestartIT.java
