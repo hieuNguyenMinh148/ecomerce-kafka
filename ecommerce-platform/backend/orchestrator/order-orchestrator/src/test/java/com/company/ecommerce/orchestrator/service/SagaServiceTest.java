@@ -329,4 +329,39 @@ class SagaServiceTest {
 
         assertThat(saga().getNextRetryAt()).isEqualTo(NOW.plus(Duration.ofMinutes(5)));
     }
+
+    @Test
+    void paymentThatArrivesWhileStockIsBeingReleasedAfterATimeoutIsRefunded() {
+        startSaga();
+        reserve();
+        service.onTimeout(saga());
+
+        pay();
+
+        assertThat(sent).containsSubsequence(EventTypes.RELEASE_INVENTORY, EventTypes.REFUND_PAYMENT);
+        assertThat(sent).doesNotContain(EventTypes.CONFIRM_INVENTORY);
+        assertThat(saga().getState()).isEqualTo(com.company.ecommerce.orchestrator.entity.SagaState.COMPENSATING_INVENTORY);
+    }
+
+    @Test
+    void redeliveredInventoryReservedRequestsPaymentOnlyOnce() {
+        startSaga();
+        reserve();
+        reserve();
+
+        assertThat(sent).filteredOn(EventTypes.REQUEST_PAYMENT::equals).hasSize(1);
+        assertThat(saga().getState()).isEqualTo(com.company.ecommerce.orchestrator.entity.SagaState.PAYMENT_PENDING);
+    }
+
+    @Test
+    void redeliveredPaymentSucceededConfirmsStockOnlyOnce() {
+        startSaga();
+        reserve();
+        pay();
+        pay();
+
+        assertThat(sent).filteredOn(EventTypes.CONFIRM_INVENTORY::equals).hasSize(1);
+        assertThat(sent).doesNotContain(EventTypes.REFUND_PAYMENT);
+        assertThat(saga().getState()).isEqualTo(com.company.ecommerce.orchestrator.entity.SagaState.INVENTORY_CONFIRMING);
+    }
 }

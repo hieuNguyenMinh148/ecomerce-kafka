@@ -1,3 +1,4 @@
-Phase 6.2.1 - Test restart giua saga
+Phase 6.2.2 - Test payment timeout, thanh toan muon, message trung
 
-NEW      backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/SagaRestartIT.java
+NEW      backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/service/SagaLateMessageTest.java
+NEW      docs/testing/DOCKER-TESTS.md
