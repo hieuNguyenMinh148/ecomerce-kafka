@@ -57,11 +57,12 @@ class SagaLateMessageTest {
 
     private final UUID orderId = UUID.randomUUID();
     private final UUID userId = UUID.randomUUID();
+    private final SimpleMeterRegistry metrics = new SimpleMeterRegistry();
     private SagaService service;
 
     @BeforeEach
     void setUp() {
-        service = new SagaService(sagas, history, commands, props, clock, new SimpleMeterRegistry());
+        service = new SagaService(sagas, history, commands, props, clock, metrics);
         lenient().when(sagas.existsByOrderId(any())).thenAnswer(
                 i -> store.values().stream().anyMatch(s -> s.getOrderId().equals(i.<UUID>getArgument(0))));
         lenient().when(sagas.save(any(Saga.class))).thenAnswer(i -> {
@@ -137,6 +138,23 @@ class SagaLateMessageTest {
         assertThat(saga().getState()).isEqualTo(SagaState.CANCELLED);
         assertThat(sent).containsExactly(EventTypes.RESERVE_INVENTORY, EventTypes.REQUEST_PAYMENT,
                 EventTypes.RELEASE_INVENTORY, EventTypes.REFUND_PAYMENT, EventTypes.CANCEL_ORDER);
+    }
+
+    @Test
+    void failedRefundOfALatePaymentIsCountedWithoutStoppingTheCancellation() {
+        startSaga();
+        reserve();
+        when(sagas.lockOverdue()).thenReturn(List.of(saga()));
+        service.processTimeouts();
+        pay();
+
+        fire(EventTypes.PAYMENT_REFUND_FAILED, new PaymentMessages.PaymentRefundFailed(orderId, "rejected"));
+        assertThat(saga().getState()).isEqualTo(SagaState.COMPENSATING_INVENTORY);
+
+        fire(EventTypes.INVENTORY_RELEASED, new InventoryMessages.InventoryReleased(orderId));
+        fire(EventTypes.ORDER_CANCELLED, new OrderMessages.OrderCancelled(orderId, userId, "Payment timed out"));
+        assertThat(saga().getState()).isEqualTo(SagaState.CANCELLED);
+        assertThat(metrics.counter("saga.late_refund_failed").count()).isEqualTo(1);
     }
 
     @Test

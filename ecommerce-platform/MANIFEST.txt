@@ -1,4 +1,4 @@
-Phase 6.2.2 - Test payment timeout, thanh toan muon, message trung
+Sua lo hong: hoan tien muon that bai bi bo qua (ap dung sau 6.2.2)
 
-NEW      backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/service/SagaLateMessageTest.java
-NEW      docs/testing/DOCKER-TESTS.md
+MODIFIED backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaService.java
+MODIFIED backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/service/SagaLateMessageTest.java

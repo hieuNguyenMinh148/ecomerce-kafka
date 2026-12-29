@@ -261,13 +261,29 @@ public class SagaService {
     }
 
     private void onRefundFailed(PaymentMessages.PaymentRefundFailed event) {
-        Saga saga = expect(event.orderId(), EventTypes.PAYMENT_REFUND_FAILED, COMPENSATING_PAYMENT, CANCEL_REFUND);
+        Saga saga = expect(event.orderId(), EventTypes.PAYMENT_REFUND_FAILED, COMPENSATING_PAYMENT, CANCEL_REFUND,
+                COMPENSATING_INVENTORY, CANCELLING, CANCELLED, NEEDS_REVIEW);
         if (saga == null) {
+            return;
+        }
+        if (saga.getState() != COMPENSATING_PAYMENT && saga.getState() != CANCEL_REFUND) {
+            lateRefundFailed(saga, event.reason());
             return;
         }
         record(saga, saga.getState() == CANCEL_REFUND ? "CANCEL_REFUND" : "REFUND_PAYMENT", COMPENSATE, "FAILED",
                 event.reason());
         needsReview(saga, "Refund failed, reconcile manually: " + event.reason(), "REFUND_FAILED");
+    }
+
+    /**
+     * The refund of a payment that arrived too late was rejected: the customer is charged for a cancelled order.
+     * The state is left alone so that releasing the stock and cancelling the order still finish.
+     */
+    private void lateRefundFailed(Saga saga, String reason) {
+        log.error("Saga {} (order {}): refund of a late payment failed in state {}, reconcile manually: {}",
+                saga.getId(), saga.getOrderId(), saga.getState(), reason);
+        record(saga, "REFUND_LATE_PAYMENT", COMPENSATE, "FAILED", reason);
+        metrics.counter("saga.late_refund_failed").increment();
     }
 
     private void onInventoryReleased(InventoryMessages.InventoryReleased event) {
