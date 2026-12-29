@@ -1,15 +1,3 @@
-Phase 5.3.3 - Cau hinh prod: Swagger, CORS, khoa JWT
+Phase 5.3.4 - ADR-014 xac thuc giua cac service
 
-MODIFIED backend/api-gateway/src/main/resources/application-prod.yml
-NEW      backend/api-gateway/src/test/java/com/company/ecommerce/gateway/ProductionConfigTest.java
-MODIFIED backend/orchestrator/order-orchestrator/src/main/resources/application-prod.yml
-MODIFIED backend/services/cart-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/inventory-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/notification-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/order-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/payment-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/product-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/shipping-service/src/main/resources/application-prod.yml
-MODIFIED backend/services/user-service/src/main/resources/application-prod.yml
-NEW      backend/services/user-service/src/test/java/com/company/ecommerce/user/ProductionConfigTest.java
-MODIFIED docs/security/PHASE5.3-REVIEW.md
+NEW      docs/adr/ADR-014-service-to-service-network.md
