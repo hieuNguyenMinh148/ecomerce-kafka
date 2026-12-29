@@ -3,3 +3,6 @@ server:
   forward-headers-strategy: framework
 app:
   environment: prod
+  gateway:
+    # Comma-separated portal origins. Unset means no cross-origin browser access; never falls back to localhost.
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:}

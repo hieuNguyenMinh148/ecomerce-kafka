@@ -7,3 +7,9 @@ logging:
     root: INFO
 app:
   environment: prod
+# The API description is not published in production.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

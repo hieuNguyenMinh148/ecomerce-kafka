@@ -7,3 +7,12 @@ logging:
     root: INFO
 app:
   environment: prod
+  jwt:
+    # A generated key would differ per task and be lost on restart; JWT_PRIVATE_KEY is mandatory here.
+    allow-ephemeral-key: false
+# The API description is not published in production.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

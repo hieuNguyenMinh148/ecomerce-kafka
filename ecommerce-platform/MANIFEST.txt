@@ -1,6 +1,15 @@
-Phase 5.3.2.3 - Test phan quyen product, inventory, notification
+Phase 5.3.3 - Cau hinh prod: Swagger, CORS, khoa JWT
 
-NEW      backend/services/inventory-service/src/test/java/com/company/ecommerce/inventory/controller/InventoryAdminSecurityTest.java
-NEW      backend/services/notification-service/src/test/java/com/company/ecommerce/notification/controller/NotificationAdminSecurityTest.java
-NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/controller/CategoryAdminSecurityTest.java
-NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/controller/ProductAdminSecurityTest.java
+MODIFIED backend/api-gateway/src/main/resources/application-prod.yml
+NEW      backend/api-gateway/src/test/java/com/company/ecommerce/gateway/ProductionConfigTest.java
+MODIFIED backend/orchestrator/order-orchestrator/src/main/resources/application-prod.yml
+MODIFIED backend/services/cart-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/inventory-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/notification-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/order-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/payment-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/product-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/shipping-service/src/main/resources/application-prod.yml
+MODIFIED backend/services/user-service/src/main/resources/application-prod.yml
+NEW      backend/services/user-service/src/test/java/com/company/ecommerce/user/ProductionConfigTest.java
+MODIFIED docs/security/PHASE5.3-REVIEW.md
