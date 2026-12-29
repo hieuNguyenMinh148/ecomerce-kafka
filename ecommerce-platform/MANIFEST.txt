@@ -1,4 +1,9 @@
-Phase 6.1.1 - Contract test cho message Kafka
+Phase 6.1.2 - Contract test API HTTP
 
-NEW      backend/common/common-events/src/test/java/com/company/ecommerce/common/events/EventContractTest.java
-NEW      backend/common/common-events/src/test/resources/contracts/event-payloads.txt
+NEW      backend/contracts/http/product-batch.json
+NEW      backend/contracts/http/shipping-quote.json
+NEW      backend/services/cart-service/src/test/java/com/company/ecommerce/cart/client/ProductApiContractTest.java
+NEW      backend/services/order-service/src/test/java/com/company/ecommerce/order/client/ProductApiContractTest.java
+NEW      backend/services/order-service/src/test/java/com/company/ecommerce/order/service/ShippingApiContractTest.java
+NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/ProductApiContractTest.java
+NEW      backend/services/shipping-service/src/test/java/com/company/ecommerce/shipping/ShippingApiContractTest.java
