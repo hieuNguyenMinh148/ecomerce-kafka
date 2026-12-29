@@ -1,3 +1,4 @@
-Phase 5.3.4 - ADR-014 xac thuc giua cac service
+Phase 6.1.1 - Contract test cho message Kafka
 
-NEW      docs/adr/ADR-014-service-to-service-network.md
+NEW      backend/common/common-events/src/test/java/com/company/ecommerce/common/events/EventContractTest.java
+NEW      backend/common/common-events/src/test/resources/contracts/event-payloads.txt
