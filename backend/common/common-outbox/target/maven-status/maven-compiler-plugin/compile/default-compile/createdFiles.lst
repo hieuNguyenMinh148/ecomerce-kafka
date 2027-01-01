@@ -1,0 +1,11 @@
+com\company\ecommerce\common\outbox\OutboxProperties$Cleanup.class
+com\company\ecommerce\common\outbox\OutboxPublisher.class
+com\company\ecommerce\common\outbox\InboxRepository.class
+com\company\ecommerce\common\outbox\OutboxRepository.class
+com\company\ecommerce\common\outbox\OutboxRecord.class
+com\company\ecommerce\common\outbox\IdempotentConsumer.class
+com\company\ecommerce\common\outbox\OutboxAutoConfiguration.class
+com\company\ecommerce\common\outbox\OutboxMessage.class
+com\company\ecommerce\common\outbox\OutboxProperties$Relay.class
+com\company\ecommerce\common\outbox\OutboxProperties.class
+com\company\ecommerce\common\outbox\OutboxRelay.class

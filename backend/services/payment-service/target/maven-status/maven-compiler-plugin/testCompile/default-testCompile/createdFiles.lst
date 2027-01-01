@@ -1,0 +1,5 @@
+com\company\ecommerce\payment\provider\MockPaymentProviderTest.class
+com\company\ecommerce\payment\security\WebhookSignatureVerifierTest.class
+com\company\ecommerce\payment\AdminEndpointAuthorizationTest.class
+com\company\ecommerce\payment\service\PaymentServiceTest.class
+com\company\ecommerce\payment\controller\PaymentAdminSecurityTest.class

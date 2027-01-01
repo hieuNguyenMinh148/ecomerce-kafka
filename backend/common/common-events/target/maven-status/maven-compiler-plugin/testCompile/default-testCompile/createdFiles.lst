@@ -1,0 +1,3 @@
+com\company\ecommerce\common\events\EventEnvelopeTest$OrderPayload.class
+com\company\ecommerce\common\events\EventEnvelopeTest.class
+com\company\ecommerce\common\events\EventContractTest.class

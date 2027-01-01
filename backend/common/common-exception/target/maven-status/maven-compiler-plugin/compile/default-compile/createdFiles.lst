@@ -1,0 +1,11 @@
+com\company\ecommerce\common\exception\ErrorCode.class
+com\company\ecommerce\common\exception\ConflictException.class
+com\company\ecommerce\common\web\PageResponse.class
+com\company\ecommerce\common\web\Like.class
+com\company\ecommerce\common\web\PageRequests.class
+com\company\ecommerce\common\exception\ResourceNotFoundException.class
+com\company\ecommerce\common\exception\ErrorResponse$FieldViolation.class
+com\company\ecommerce\common\exception\ErrorResponse.class
+com\company\ecommerce\common\exception\BusinessException.class
+com\company\ecommerce\common\exception\GlobalExceptionHandler.class
+com\company\ecommerce\common\exception\ExceptionAutoConfiguration.class

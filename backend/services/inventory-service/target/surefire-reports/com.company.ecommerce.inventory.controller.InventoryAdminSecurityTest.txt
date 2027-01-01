@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.company.ecommerce.inventory.controller.InventoryAdminSecurityTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.78 s -- in com.company.ecommerce.inventory.controller.InventoryAdminSecurityTest

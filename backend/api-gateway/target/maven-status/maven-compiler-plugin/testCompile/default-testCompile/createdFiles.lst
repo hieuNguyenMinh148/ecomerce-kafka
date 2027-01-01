@@ -1,0 +1,5 @@
+com\company\ecommerce\gateway\config\RateLimitConfigTest.class
+com\company\ecommerce\gateway\filter\RevokedTokenWebFilterTest.class
+com\company\ecommerce\gateway\ProductionConfigTest.class
+com\company\ecommerce\gateway\filter\CorrelationIdGlobalFilterTest.class
+com\company\ecommerce\gateway\GatewayIT.class

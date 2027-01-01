@@ -1,0 +1,5 @@
+com\company\ecommerce\product\controller\CategoryAdminSecurityTest.class
+com\company\ecommerce\product\ProductApiContractTest.class
+com\company\ecommerce\product\controller\ProductAdminSecurityTest.class
+com\company\ecommerce\product\service\ProductServiceTest.class
+com\company\ecommerce\product\AdminEndpointAuthorizationTest.class

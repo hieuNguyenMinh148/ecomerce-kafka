@@ -1,0 +1,8 @@
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\config\GatewayCircuitBreakerConfig.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\config\GatewayProperties.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\config\GatewaySecurityConfig.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\config\RateLimitConfig.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\fallback\FallbackController.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\filter\CorrelationIdGlobalFilter.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\filter\RevokedTokenWebFilter.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\api-gateway\src\main\java\com\company\ecommerce\gateway\GatewayApplication.java

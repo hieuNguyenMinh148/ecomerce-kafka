@@ -1,0 +1,6 @@
+com\company\ecommerce\inventory\event\InventoryCommandHandlerTest.class
+com\company\ecommerce\inventory\service\InventoryRestockIT.class
+com\company\ecommerce\inventory\event\InventoryRestockHandlerTest.class
+com\company\ecommerce\inventory\controller\InventoryAdminSecurityTest.class
+com\company\ecommerce\inventory\service\InventoryServiceIT.class
+com\company\ecommerce\inventory\AdminEndpointAuthorizationTest.class

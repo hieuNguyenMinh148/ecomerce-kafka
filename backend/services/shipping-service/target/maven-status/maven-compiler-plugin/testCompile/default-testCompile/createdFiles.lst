@@ -1,0 +1,10 @@
+com\company\ecommerce\shipping\ShippingApiContractTest.class
+com\company\ecommerce\shipping\AdminEndpointAuthorizationTest.class
+com\company\ecommerce\shipping\service\ShipmentServiceTest.class
+com\company\ecommerce\shipping\controller\ShipmentAdminSecurityTest.class
+com\company\ecommerce\shipping\service\ShippingFeeServiceTest.class
+com\company\ecommerce\shipping\carrier\MockCarrierCancelTest.class
+com\company\ecommerce\shipping\carrier\MockCarrierClientTest.class
+com\company\ecommerce\shipping\service\ShipmentCancellationTest.class
+com\company\ecommerce\shipping\util\ProvinceNamesTest.class
+com\company\ecommerce\shipping\controller\RateAdminSecurityTest.class

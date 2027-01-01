@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/backend/api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/common-events/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/common-exception/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/common-observability/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/common-outbox/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/common-security/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/orchestrator/order-orchestrator/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/orchestrator/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/orchestrator/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/cart-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/inventory-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/notification-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/order-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/payment-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/product-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/shipping-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/services/user-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/backend/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

@@ -1,0 +1,16 @@
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\EventEnvelope.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\EventHeaders.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\EventJson.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\EventSerializationException.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\EventTypes.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\InventoryMessages.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\LowStockDetected.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\OrderCreated.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\OrderMessages.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\PasswordResetRequested.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\PaymentMessages.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\ProductPayload.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\ProductPriceChanged.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\ShippingMessages.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\payload\UserRegistered.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\common\common-events\src\main\java\com\company\ecommerce\common\events\Topics.java

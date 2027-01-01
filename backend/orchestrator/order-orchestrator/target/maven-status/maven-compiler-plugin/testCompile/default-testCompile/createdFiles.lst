@@ -1,0 +1,6 @@
+com\company\ecommerce\orchestrator\service\SagaLateMessageTest.class
+com\company\ecommerce\orchestrator\AdminEndpointAuthorizationTest.class
+com\company\ecommerce\orchestrator\controller\SagaAdminSecurityTest.class
+com\company\ecommerce\orchestrator\service\SagaServiceTest.class
+com\company\ecommerce\orchestrator\SagaRestartIT.class
+com\company\ecommerce\orchestrator\service\SagaCancellationTest.class

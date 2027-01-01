@@ -1,0 +1,5 @@
+com\company\ecommerce\user\ProductionConfigTest.class
+com\company\ecommerce\user\controller\AdminUserSecurityTest.class
+com\company\ecommerce\user\RolePermissionSeedTest.class
+com\company\ecommerce\user\service\AuthServiceTest.class
+com\company\ecommerce\user\AdminEndpointAuthorizationTest.class

@@ -1,0 +1,12 @@
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\CartApplication.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\client\ProductClient.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\client\ProductInfo.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\client\RestProductClient.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\controller\CartController.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\dto\request\AddItemRequest.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\dto\request\UpdateQuantityRequest.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\dto\response\CartItemResponse.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\dto\response\CartResponse.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\repository\CartRepository.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\repository\RedisCartRepository.java
+C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\cart-service\src\main\java\com\company\ecommerce\cart\service\CartService.java

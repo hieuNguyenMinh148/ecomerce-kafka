@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.company.ecommerce.orchestrator.service.SagaLateMessageTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s -- in com.company.ecommerce.orchestrator.service.SagaLateMessageTest

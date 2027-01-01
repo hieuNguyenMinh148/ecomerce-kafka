@@ -1,0 +1,6 @@
+com\company\ecommerce\common\observability\CorrelationContext$Scope.class
+com\company\ecommerce\common\observability\ObservabilityAutoConfiguration.class
+com\company\ecommerce\common\observability\ObservabilityAutoConfiguration$RestClientConfiguration.class
+com\company\ecommerce\common\observability\CorrelationIdFilter.class
+com\company\ecommerce\common\observability\CorrelationContext.class
+com\company\ecommerce\common\observability\ObservabilityAutoConfiguration$ServletConfiguration.class

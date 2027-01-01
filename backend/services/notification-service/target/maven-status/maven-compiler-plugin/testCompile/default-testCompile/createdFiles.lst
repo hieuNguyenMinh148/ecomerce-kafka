@@ -1,0 +1,4 @@
+com\company\ecommerce\notification\AdminEndpointAuthorizationTest.class
+com\company\ecommerce\notification\email\EmailTemplatesTest.class
+com\company\ecommerce\notification\service\NotificationServiceTest.class
+com\company\ecommerce\notification\controller\NotificationAdminSecurityTest.class

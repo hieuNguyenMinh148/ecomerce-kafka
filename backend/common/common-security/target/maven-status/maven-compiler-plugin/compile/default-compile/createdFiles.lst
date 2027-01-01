@@ -1,0 +1,5 @@
+com\company\ecommerce\common\security\AppSecurityProperties.class
+com\company\ecommerce\common\security\SecurityUtils.class
+com\company\ecommerce\common\security\ResourceServerSecurityAutoConfiguration.class
+com\company\ecommerce\common\security\JwtAuthoritiesConverter.class
+com\company\ecommerce\common\security\Authz.class

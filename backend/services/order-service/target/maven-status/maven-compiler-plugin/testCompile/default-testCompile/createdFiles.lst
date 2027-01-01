@@ -1,0 +1,10 @@
+com\company\ecommerce\order\service\RestShippingFeeCalculatorTest.class
+com\company\ecommerce\order\AdminEndpointAuthorizationTest.class
+com\company\ecommerce\order\service\OrderShippingLifecycleTest.class
+com\company\ecommerce\order\service\OrderCancellationServiceTest.class
+com\company\ecommerce\order\service\ShippingApiContractTest.class
+com\company\ecommerce\order\client\ProductApiContractTest.class
+com\company\ecommerce\order\service\OrderServiceTest.class
+com\company\ecommerce\order\service\OrderLifecycleServiceTest.class
+com\company\ecommerce\order\client\RestProductClientTest.class
+com\company\ecommerce\order\controller\OrderAdminSecurityTest.class

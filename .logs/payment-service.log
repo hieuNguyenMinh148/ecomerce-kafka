@@ -1,0 +1,59 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-12-25T21:05:41.561+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] c.c.e.payment.PaymentApplication         : Starting PaymentApplication using Java 21.0.13.1 with PID 10996 (C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\payment-service\target\classes started by Tech aarohi in C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\payment-service)
+2026-12-25T21:05:41.568+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] c.c.e.payment.PaymentApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T21:05:45.534+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25T21:05:45.625+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 76 ms. Found 2 JPA repository interfaces.
+2026-12-25T21:05:47.054+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8086 (http)
+2026-12-25T21:05:47.095+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-25T21:05:47.096+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-12-25T21:05:47.346+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-25T21:05:47.351+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5585 ms
+2026-12-25T21:05:48.845+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-25T21:05:49.123+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@53e166ad
+2026-12-25T21:05:49.125+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-25T21:05:49.184+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5432/kafka_payment (PostgreSQL 18.7)
+2026-12-25T21:05:49.224+07:00  WARN 10996 --- [payment-service] [           main] [payment-service,,,] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: PostgreSQL 18.7 is newer than this version of Flyway and support has not been tested. The latest supported version of PostgreSQL is 17.
+2026-12-25T21:05:49.303+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-25T21:05:49.310+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.053s)
+2026-12-25T21:05:49.361+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-25T21:05:49.505+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-25T21:05:49.535+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "0.1 - outbox inbox"
+2026-12-25T21:05:49.610+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - payment schema"
+2026-12-25T21:05:49.738+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v1 (execution time 00:00.142s)
+2026-12-25T21:05:49.990+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-25T21:05:50.196+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2026-12-25T21:05:50.324+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-25T21:05:51.378+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25T21:05:51.816+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 18.7
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25T21:05:55.411+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25T21:05:55.552+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25T21:05:56.555+07:00  INFO 10996 --- [payment-service] [           main] [payment-service,,,] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+OpenJDK 64-Bit Server VM warning: INFO: os::commit_memory(0x00000000d0200000, 170917888, 0) failed; error='The paging file is too small for this operation to complete' (DOS error/errno=1455)
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 170917888 bytes. Error detail: G1 virtual space
+# An error report file with more information is saved as:
+# C:\Users\Tech aarohi\Desktop\special\return-journey\ecommerce-platform\backend\services\payment-service\hs_err_pid10996.log
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.6:run (default-cli) on project payment-service: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

@@ -1,0 +1,60 @@
+server:
+  port: 8089
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: order-orchestrator
+  config:
+    import: classpath:observability-defaults.yml
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orchestrator_db}
+    username: ${DB_USERNAME:orchestrator_svc}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration,classpath:db/outbox
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: order-orchestrator
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+app:
+  environment: ${APP_ENV:local}
+  saga:
+    inventory-timeout: 30s
+    payment-timeout: 15m
+    confirm-timeout: 30s
+    shipment-timeout: 60s
+    order-timeout: 60s
+    compensation-timeout: 60s
+    max-shipment-retries: 5
+    shipment-retry-base-delay: 5s
+    scan-interval-ms: 5000

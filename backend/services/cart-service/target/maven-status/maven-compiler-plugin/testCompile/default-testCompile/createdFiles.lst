@@ -1,0 +1,3 @@
+com\company\ecommerce\cart\client\RestProductClientTest.class
+com\company\ecommerce\cart\service\CartServiceTest.class
+com\company\ecommerce\cart\client\ProductApiContractTest.class
