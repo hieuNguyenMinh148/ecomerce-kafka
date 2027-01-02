@@ -1,1 +1,2 @@
-NEW  scripts/smoke-aws.ps1
+NEW  infrastructure/terraform/environments/demo/alarms.tf
+NEW  docs/ALARMS.md
