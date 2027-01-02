@@ -1,0 +1,70 @@
+server:
+  port: 8084
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: cart-service
+  config:
+    import: classpath:observability-defaults.yml
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # Without these a hanging Redis blocks requests for the client default of 60s.
+      connect-timeout: 1s
+      timeout: 2s
+      password: ${REDIS_PASSWORD}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 3s
+
+app:
+  environment: ${APP_ENV:local}
+  clients:
+    product-service:
+      url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  cart:
+    ttl: 7d
+    max-lines: 50
+    max-quantity: 99
+
+# Synchronous calls to other services. Attempts are bounded so that the total wait stays below the gateway timeout.
+resilience4j:
+  circuitbreaker:
+    instances:
+      product-service:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  retry:
+    instances:
+      product-service:
+        max-attempts: 2
+        wait-duration: 200ms
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+  bulkhead:
+    instances:
+      product-service:
+        max-concurrent-calls: 25
+        max-wait-duration: 0

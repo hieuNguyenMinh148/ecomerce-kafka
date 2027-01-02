@@ -1,0 +1,32 @@
+# Secrets and local config
+.env
+*.pem
+*.key
+*.tfvars
+!*.tfvars.example
+
+# Build output
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Node
+node_modules/
+.next/
+
+.DS_Store
+
+# Local service logs and PID files (scripts/run-all.sh)
+.logs/
+
+# Java JVM crash reports
+hs_err_pid*.log
