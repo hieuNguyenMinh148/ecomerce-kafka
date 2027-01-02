@@ -1,6 +1,4 @@
-Phase 7.2.2 - PostgreSQL (RDS), Redis, Kafka (ap dung sau 7.2.1)
+Phase 7.2.3 - 10 service tren ECS va ALB (ap dung sau 7.2.2)
 
 MODIFIED infrastructure/terraform/environments/demo/main.tf
-NEW      infrastructure/terraform/environments/demo/data.tf
-NEW      infrastructure/terraform/environments/demo/db-init.sh
-NEW      scripts/aws-init.ps1
+NEW      infrastructure/terraform/environments/demo/app.tf
