@@ -1,1 +1,1 @@
-CHANGED  backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/RateLimitConfig.java
+NEW  .github/workflows/image-scan.yml
