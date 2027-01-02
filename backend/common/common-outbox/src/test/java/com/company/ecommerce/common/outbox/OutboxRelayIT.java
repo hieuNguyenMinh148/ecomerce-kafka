@@ -61,6 +61,8 @@ class OutboxRelayIT {
         registry.add("spring.kafka.producer.acks", () -> "all");
         registry.add("spring.kafka.producer.properties.enable.idempotence", () -> "true");
         registry.add("app.outbox.relay.batch-size", () -> "50");
+        // Only the test polls: a background poll could deliver the message before its row is marked published.
+        registry.add("app.outbox.relay.poll-interval-ms", () -> "3600000");
     }
 
     @Autowired

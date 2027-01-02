@@ -1,0 +1,51 @@
+# Manual: builds the ten images and pushes them to ECR. Set the repository variable AWS_ROLE_ARN first.
+name: push-images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  subject:
+    runs-on: ubuntu-latest
+    steps:
+      # Prints only the "sub" claim, never the token. Copy it into the Terraform variable github_subject.
+      - run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" |
+            python3 -c 'import sys,json,base64; p=json.load(sys.stdin)["value"].split(".")[1]; print(json.loads(base64.urlsafe_b64decode(p+"=="))["sub"])'
+
+  push:
+    needs: subject
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: api-gateway, path: api-gateway }
+          - { app: user-service, path: services/user-service }
+          - { app: product-service, path: services/product-service }
+          - { app: inventory-service, path: services/inventory-service }
+          - { app: cart-service, path: services/cart-service }
+          - { app: order-service, path: services/order-service }
+          - { app: payment-service, path: services/payment-service }
+          - { app: shipping-service, path: services/shipping-service }
+          - { app: notification-service, path: services/notification-service }
+          - { app: order-orchestrator, path: orchestrator/order-orchestrator }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-southeast-1
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - run: |
+          image="${{ steps.ecr.outputs.registry }}/ecommerce/${{ matrix.app }}"
+          docker build --provenance=false -f backend/${{ matrix.path }}/Dockerfile -t "$image:latest" -t "$image:${{ github.sha }}" .
+          docker push --all-tags "$image"

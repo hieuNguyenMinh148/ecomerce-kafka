@@ -3,35 +3,42 @@ package com.company.ecommerce.gateway.fallback;
 import com.company.ecommerce.common.events.EventHeaders;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilter;
+import org.springframework.web.server.WebFilterChain;
+import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
+import reactor.core.publisher.Mono;
 
-import java.net.URI;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Target of forward:/__fallback. Answers with the same error shape as the services. Security filters do not permit
  * this path from outside; only the gateway forwards to it.
+ *
+ * <p>The forward replaces the request path, so the path the client called is remembered on the way in.</p>
  */
 @RestController
-public class FallbackController {
+public class FallbackController implements WebFilter {
 
     private static final Logger log = LoggerFactory.getLogger(FallbackController.class);
+    private static final String ORIGINAL_PATH = FallbackController.class.getName() + ".originalPath";
+
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+        exchange.getAttributes().put(ORIGINAL_PATH, exchange.getRequest().getPath().value());
+        return chain.filter(exchange);
+    }
 
     @RequestMapping("/__fallback")
     public ResponseEntity<Map<String, Object>> fallback(ServerWebExchange exchange) {
-        Set<URI> originals = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ORIGINAL_REQUEST_URL_ATTR);
-        String path = originals == null || originals.isEmpty()
-                ? exchange.getRequest().getPath().value()
-                : originals.iterator().next().getPath();
+        String path = exchange.getAttributeOrDefault(ORIGINAL_PATH, exchange.getRequest().getPath().value());
         Throwable cause = exchange.getAttribute(ServerWebExchangeUtils.CIRCUITBREAKER_EXECUTION_EXCEPTION_ATTR);
         log.warn("fallback for {}: {}", path, cause == null ? "unknown cause" : cause.toString());
 
