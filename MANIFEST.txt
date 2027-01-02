@@ -1,4 +1,6 @@
-Phase 7.2.3 - 10 service tren ECS va ALB (ap dung sau 7.2.2)
+Phase 7.2.4 - Day image len ECR, script bat/xoa demo (ap dung sau 7.2.3)
 
-MODIFIED infrastructure/terraform/environments/demo/main.tf
-NEW      infrastructure/terraform/environments/demo/app.tf
+NEW      infrastructure/terraform/environments/bootstrap/github.tf
+NEW      .github/workflows/push-images.yml
+NEW      scripts/demo-down.ps1
+NEW      scripts/demo-up.ps1
