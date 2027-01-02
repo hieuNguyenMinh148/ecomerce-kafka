@@ -1,1 +1,2 @@
 com.company.ecommerce.common.security.ResourceServerSecurityAutoConfiguration
+com.company.ecommerce.common.security.AdminAuditAutoConfiguration

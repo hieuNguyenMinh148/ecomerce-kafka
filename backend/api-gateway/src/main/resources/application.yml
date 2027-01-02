@@ -40,7 +40,7 @@ spring:
             - id: user-service
               uri: ${USER_SERVICE_URL:http://localhost:8081}
               predicates:
-                - Path=/api/auth/**,/api/users/**,/api/admin/users/**,/api/admin/roles/**
+                - Path=/api/auth/**,/api/users/**,/api/admin/users/**,/api/admin/roles/**,/api/admin/audit/**
               filters:
                 - name: RequestRateLimiter
                   args:
