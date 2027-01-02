@@ -272,6 +272,12 @@ resource "aws_ecs_service" "app" {
   desired_count   = var.app_count
   launch_type     = "FARGATE"
 
+  # A release whose tasks keep failing is stopped and the previous one is restored (8.2).
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   health_check_grace_period_seconds = each.key == "api-gateway" ? 240 : null
 
   network_configuration {

@@ -1,1 +1,4 @@
-NEW  .github/workflows/image-scan.yml
+CHANGED  infrastructure/terraform/environments/demo/app.tf
+NEW  infrastructure/terraform/environments/bootstrap/github-deploy.tf
+NEW  .github/workflows/deploy.yml
+NEW  docs/DEPLOY.md

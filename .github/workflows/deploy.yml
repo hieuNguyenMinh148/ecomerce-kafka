@@ -1,0 +1,78 @@
+# Manual: rolls an image that is already in ECR out to ECS. To roll back, run it again with an older tag.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to deploy
+        type: choice
+        default: all
+        options: [all, api-gateway, user-service, product-service, inventory-service, cart-service,
+                  order-service, payment-service, shipping-service, notification-service, order-orchestrator]
+      image_tag:
+        description: Commit SHA pushed by push-images (empty = this commit)
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: demo
+    strategy:
+      fail-fast: false
+      max-parallel: 3   # each rolling database service briefly doubles its connections
+      matrix:
+        app: ${{ fromJSON(inputs.service == 'all'
+          && '["user-service","product-service","inventory-service","cart-service","order-service","payment-service","shipping-service","notification-service","order-orchestrator","api-gateway"]'
+          || format('["{0}"]', inputs.service)) }}
+    name: ${{ matrix.app }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-1
+
+      - name: Deploy and verify
+        env:
+          APP: ${{ matrix.app }}
+          TAG: ${{ inputs.image_tag || github.sha }}
+        run: |
+          set -euo pipefail
+          service() { aws ecs describe-services --cluster ecommerce --services "$APP" --query "services[0].$1" --output text; }
+
+          [[ "$TAG" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::bad image tag"; exit 1; }
+          uri=$(aws ecr describe-images --repository-name "ecommerce/$APP" --image-ids imageTag="$TAG" \
+            --query 'imageDetails[0].[registryId,repositoryName]' --output text)
+          read -r account repo <<< "$uri"
+          image="$account.dkr.ecr.ap-southeast-1.amazonaws.com/$repo:$TAG"
+
+          [ "$(service desiredCount)" -gt 0 ] || { echo "::error::$APP has no running tasks. Run demo-up first."; exit 1; }
+          previous=$(service taskDefinition)
+
+          aws ecs describe-task-definition --task-definition "$previous" --query taskDefinition |
+            jq --arg image "$image" '.containerDefinitions[0].image = $image |
+              del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities,
+                  .registeredAt, .registeredBy, .deregisteredAt)' > task.json
+          new=$(aws ecs register-task-definition --cli-input-json file://task.json \
+            --query taskDefinition.taskDefinitionArn --output text)
+
+          echo "previous: $previous"
+          echo "new:      $new"
+          aws ecs update-service --cluster ecommerce --service "$APP" --task-definition "$new" > /dev/null
+          aws ecs wait services-stable --cluster ecommerce --services "$APP" ||
+            { echo "::error::$APP is not stable after 10 minutes. Check ECS events."; exit 1; }
+
+          # A rolled-back service is also "stable", so check which revision is actually running.
+          current=$(service taskDefinition)
+          [ "$current" = "$new" ] || { echo "::error::$APP was rolled back to $current"; exit 1; }
+          echo "$APP now runs $image" >> "$GITHUB_STEP_SUMMARY"
