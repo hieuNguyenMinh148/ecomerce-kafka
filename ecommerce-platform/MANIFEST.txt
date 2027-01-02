@@ -1,4 +1,0 @@
-Sua lo hong: hoan tien muon that bai bi bo qua (ap dung sau 6.2.2)
-
-MODIFIED backend/orchestrator/order-orchestrator/src/main/java/com/company/ecommerce/orchestrator/service/SagaService.java
-MODIFIED backend/orchestrator/order-orchestrator/src/test/java/com/company/ecommerce/orchestrator/service/SagaLateMessageTest.java
