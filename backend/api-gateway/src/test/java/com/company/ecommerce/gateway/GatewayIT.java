@@ -47,7 +47,9 @@ class GatewayIT {
 
     @BeforeEach
     void setUp() {
-        client = WebTestClient.bindToApplicationContext(context).apply(springSecurity()).configureClient().build();
+        client = WebTestClient.bindToApplicationContext(context).apply(springSecurity()).configureClient()
+                .baseUrl("http://localhost:8080") // CORS compares Origin with the request's scheme, host and port
+                .build();
     }
 
     private static void assertPassedTheGateway(int status) {
