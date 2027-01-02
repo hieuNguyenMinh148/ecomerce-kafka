@@ -1,6 +1,1 @@
-Phase 7.2.4 - Day image len ECR, script bat/xoa demo (ap dung sau 7.2.3)
-
-NEW      infrastructure/terraform/environments/bootstrap/github.tf
-NEW      .github/workflows/push-images.yml
-NEW      scripts/demo-down.ps1
-NEW      scripts/demo-up.ps1
+NEW  scripts/smoke-aws.ps1
