@@ -1,3 +1,1 @@
-CHANGED  backend/pom.xml
-CHANGED  backend/common/common-outbox/src/test/java/com/company/ecommerce/common/outbox/OutboxRelayIT.java
-CHANGED  .github/workflows/ci.yml
+CHANGED  backend/api-gateway/src/main/java/com/company/ecommerce/gateway/config/RateLimitConfig.java

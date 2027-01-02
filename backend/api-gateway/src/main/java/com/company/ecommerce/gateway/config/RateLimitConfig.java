@@ -5,6 +5,7 @@ import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
@@ -28,6 +29,7 @@ public class RateLimitConfig {
 
     /** One bucket per route and client address: for anonymous endpoints such as login. */
     @Bean
+    @Primary // the gateway's limiter filter factory needs one default; every route still names its resolver
     public KeyResolver ipKeyResolver() {
         return exchange -> Mono.just(routeId(exchange) + ":ip:" + clientAddress(exchange));
     }
