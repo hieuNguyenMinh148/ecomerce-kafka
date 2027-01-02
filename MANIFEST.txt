@@ -1,4 +1,3 @@
-Phase 6.3 - Script do tai k6
+Phase 7.1.1 - CI tren GitHub Actions
 
-NEW      loadtest/shop.js
-NEW      loadtest/README.md
+NEW      .github/workflows/ci.yml
