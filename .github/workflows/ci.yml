@@ -24,7 +24,12 @@ jobs:
           java-version: '21'
           cache: maven
       # verify = unit tests and *IT (Testcontainers uses the Docker of the runner)
-      - run: mvn -B -f backend/pom.xml verify
+      - run: mvn -B -fae -f backend/pom.xml verify
+      - name: Show failed tests
+        if: failure()
+        run: |
+          find . -path '*-reports/*.txt' -exec grep -lE '<<< (FAILURE|ERROR)' {} + |
+            while read -r report; do echo "== $report"; head -n 60 "$report"; done
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
