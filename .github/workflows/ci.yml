@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # verify = unit tests and *IT (Testcontainers uses the Docker of the runner)
+      - run: mvn -B -f backend/pom.xml verify
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: |
+            **/target/surefire-reports/
+            **/target/failsafe-reports/
+
+  images:
+    needs: test
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - api-gateway
+          - services/user-service
+          - services/product-service
+          - services/inventory-service
+          - services/cart-service
+          - services/order-service
+          - services/payment-service
+          - services/shipping-service
+          - services/notification-service
+          - orchestrator/order-orchestrator
+    steps:
+      - uses: actions/checkout@v4
+      # Build only; pushing to ECR comes with the AWS credentials in a later step.
+      - run: docker build -f backend/${{ matrix.module }}/Dockerfile -t app:${{ github.sha }} .

@@ -1,10 +1,3 @@
-Phase 6.2.3 - Redis ngung: cart tra 503, timeout Redis, test fail-open
+Phase 7.1.1 - CI tren GitHub Actions
 
-MODIFIED backend/api-gateway/src/main/resources/application.yml
-MODIFIED backend/services/cart-service/src/main/java/com/company/ecommerce/cart/repository/RedisCartRepository.java
-MODIFIED backend/services/cart-service/src/main/resources/application.yml
-NEW      backend/services/cart-service/src/test/java/com/company/ecommerce/cart/repository/RedisCartRepositoryOutageTest.java
-MODIFIED backend/services/product-service/src/main/resources/application.yml
-NEW      backend/services/product-service/src/test/java/com/company/ecommerce/product/cache/RedisOutageTest.java
-MODIFIED backend/services/user-service/src/main/resources/application.yml
-MODIFIED docs/testing/DOCKER-TESTS.md
+NEW      .github/workflows/ci.yml
