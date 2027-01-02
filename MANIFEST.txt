@@ -1,2 +1,2 @@
-NEW  infrastructure/terraform/environments/demo/alarms.tf
-NEW  docs/ALARMS.md
+NEW  infrastructure/terraform/environments/demo/autoscaling.tf
+NEW  docs/AUTOSCALING.md
